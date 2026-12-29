@@ -1,0 +1,970 @@
+.pet-stage {
+  width: 238px;
+  height: 211px;
+  position: relative;
+  isolation: isolate;
+  margin: 0 auto;
+  --look-x: 0px;
+  --look-y: 0px;
+}
+.pet-button {
+  width: 222px;
+  height: 187px;
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  border: 0;
+  background: transparent !important;
+  border-radius: 60px;
+  touch-action: manipulation;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  z-index: 3;
+  cursor: pointer;
+}
+.motion {
+  position: absolute;
+  width: 170px;
+  height: 143px;
+  left: 26px;
+  bottom: 16px;
+  transform-origin: 50% 94%;
+}
+.blob {
+  position: absolute;
+  inset: 4px 5px 0;
+  overflow: hidden;
+  border-radius: 48% 51% 42% 44% / 55% 57% 40% 43%;
+  background:
+    radial-gradient(ellipse at 23% 23%, #fff4d0 0, transparent 46%),
+    radial-gradient(ellipse at 81% 25%, #f2cce7 0, transparent 55%),
+    radial-gradient(ellipse at 27% 80%, #c8eee5 0, transparent 58%),
+    radial-gradient(ellipse at 80% 84%, #c7dffa 0, transparent 54%), #e6d9f7;
+  box-shadow:
+    inset 3px 5px 9px #ffffffaa,
+    inset -2px -5px 9px #a3b7d733,
+    0 5px 10px #a1a5c31c;
+  border: 1px solid #e2e2ec;
+  transform-origin: 50% 100%;
+  animation: breathe 5.8s ease-in-out infinite;
+}
+.tint {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 65% 65%, var(--tint), transparent 75%);
+  opacity: 0.28;
+  transition:
+    background 1.5s,
+    opacity 1.5s;
+}
+.shine {
+  position: absolute;
+  top: 15px;
+  left: 27px;
+  width: 44px;
+  height: 18px;
+  transform: rotate(-21deg);
+  background: #fff;
+  filter: blur(5px);
+  opacity: 0.6;
+  border-radius: 50%;
+}
+.face {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 58px;
+  white-space: nowrap;
+  text-align: center;
+  transform: translate(var(--look-x), var(--look-y));
+  transition: transform 0.25s ease;
+  color: #59647c;
+  font-family: "Segoe UI Symbol", "Segoe UI", sans-serif;
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -1.3px;
+  line-height: 34px;
+}
+.ground {
+  position: absolute;
+  left: 48px;
+  bottom: 16px;
+  width: 140px;
+  height: 13px;
+  border-radius: 50%;
+  background: #c5c8dd;
+  opacity: 0.19;
+  filter: blur(5px);
+  transition: opacity 0.3s;
+}
+.token {
+  position: absolute;
+  left: 169px;
+  top: 112px;
+  z-index: 4;
+  border: 1px solid #ecd7d9;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #fff8df, #fce5ee);
+  padding: 4px 10px;
+  color: #a58092;
+  font-size: 11px;
+  opacity: 0;
+  pointer-events: none;
+}
+.token span {
+  font-size: 9px;
+}
+.little-card {
+  position: absolute;
+  top: 112px;
+  left: 155px;
+  z-index: 4;
+  width: 70px;
+  height: 51px;
+  padding: 10px 9px 0;
+  border-radius: 9px;
+  border: 1px solid #d7daeb;
+  background: linear-gradient(140deg, #fffefb, #edf3ff);
+  box-shadow: 0 4px 9px #a0a9c222;
+  opacity: 0;
+  transform: rotate(-9deg);
+  pointer-events: none;
+}
+.little-card i {
+  display: block;
+  width: 44px;
+  height: 3px;
+  background: #becce2;
+  border-radius: 2px;
+  margin-bottom: 4px;
+}
+.little-card i:nth-child(2) {
+  width: 31px;
+}
+.little-card span {
+  font-size: 8px;
+  color: #8190ad;
+  position: absolute;
+  right: 5px;
+  bottom: 3px;
+}
+.particles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 6;
+}
+.particles i {
+  position: absolute;
+  left: 50%;
+  top: 60%;
+  font-style: normal;
+  color: #e1a5c1;
+  font-size: 18px;
+  opacity: 0;
+  --dx: -70px;
+  --dy: -95px;
+}
+.particles i:nth-child(2) {
+  --dx: 77px;
+  --dy: -80px;
+  color: #b5c9ec;
+  font-size: 15px;
+}
+.particles i:nth-child(3) {
+  --dx: -91px;
+  --dy: -28px;
+  color: #d4b5e8;
+  font-size: 14px;
+}
+.particles i:nth-child(4) {
+  --dx: 55px;
+  --dy: -120px;
+  color: #eab3c7;
+}
+.particles i:nth-child(5) {
+  --dx: 90px;
+  --dy: -23px;
+  color: #e5c58c;
+  font-size: 12px;
+}
+.particles i:nth-child(6) {
+  --dx: -40px;
+  --dy: -130px;
+  color: #c0dfd3;
+  font-size: 30px;
+}
+/* v0.3 — soft, asymmetrical mochi. Renderer only, inside the pet's Shadow DOM. */
+:host {
+  display: block;
+}
+.pet-button {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+}
+.motion {
+  width: 182px;
+  height: 147px;
+  left: 20px;
+  bottom: 17px;
+  transform-origin: 51% 95%;
+}
+.blob {
+  inset: 10px 3px 0;
+  border-radius: 50% 50% 30% 30% / 72% 72% 28% 28%;
+  overflow: hidden;
+  border: 1px solid #ddddea66;
+  background:
+    radial-gradient(ellipse at 20% 24%, #fff4d9 0, transparent 56%),
+    radial-gradient(ellipse at 82% 29%, #f4d9e9 0, transparent 59%),
+    radial-gradient(ellipse at 25% 90%, #d9eee5 0, transparent 61%),
+    radial-gradient(ellipse at 83% 88%, #d5e6f8 0, transparent 58%), #eee4f2;
+  box-shadow:
+    inset 4px 7px 13px #ffffff88,
+    inset -2px -7px 12px #9faac01a,
+    0 4px 7px #a4a6ba18;
+  transform-origin: 51% 96%;
+  animation: mochi-breathe 7.2s ease-in-out infinite;
+}
+.tint {
+  opacity: 0.23;
+}
+.shine {
+  width: 65px;
+  height: 29px;
+  left: 24px;
+  top: 15px;
+  filter: blur(11px);
+  opacity: 0.3;
+  transform: rotate(-17deg);
+}
+.belly {
+  position: absolute;
+  inset: 65% 20% 3%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #fffaf266, transparent 74%);
+  transform-origin: center;
+  opacity: 0.6;
+}
+.face {
+  left: 38px;
+  right: auto;
+  top: 54px;
+  width: 103px;
+  height: 54px;
+  color: #5e6179;
+  transform: translate(calc(var(--look-x) - 2px), calc(var(--look-y) + 3px))
+    rotate(-2deg);
+  overflow: visible;
+  transition: transform 0.28s ease;
+}
+.face-bracket {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  opacity: 0.34;
+  stroke-linecap: round;
+}
+.eye-dot {
+  fill: currentColor;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.eye-glint {
+  fill: #fff;
+  opacity: 0.85;
+}
+.eye-smile {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+}
+.mouth {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform-origin: 55px 32px;
+}
+.cheek {
+  fill: #eaa7bd;
+  opacity: 0.43;
+  transition: opacity 0.25s;
+}
+.fold {
+  position: absolute;
+  top: 100px;
+  width: 18px;
+  height: 14px;
+  border: 2px solid #9eb8c48c;
+  border-right-color: transparent;
+  border-radius: 50%;
+  opacity: 0.8;
+  transform-origin: center;
+  pointer-events: none;
+}
+.fold-left {
+  left: 22px;
+  transform: rotate(-14deg);
+}
+.fold-right {
+  right: 22px;
+  transform: rotate(14deg);
+}
+.ground {
+  left: 47px;
+  bottom: 16px;
+  width: 143px;
+  height: 11px;
+  opacity: 0.17;
+}
+
+/* Uneven timing and changing outline make breathing feel organic, rather than a scale loop. */
+@keyframes mochi-breathe {
+  0%,
+  100% {
+    transform: scale(1, 1) rotate(-1.3deg);
+    border-radius: 50% 50% 30% 30% / 72% 72% 28% 28%;
+  }
+  28% {
+    transform: translateY(-1px) scale(0.99, 1.025) rotate(-0.4deg);
+    border-radius: 50% 50% 30% 30% / 72% 72% 28% 28%;
+  }
+  61% {
+    transform: translateY(1px) scale(1.018, 0.983) rotate(0.6deg);
+    border-radius: 50% 50% 30% 30% / 72% 72% 28% 28%;
+  }
+  82% {
+    transform: scale(1.004, 0.996) rotate(-0.8deg);
+  }
+}
+@keyframes soft-look {
+  0%,
+  100% {
+    transform: none;
+  }
+  35%,
+  70% {
+    transform: translate(-2px, -3px) rotate(-5deg);
+  }
+}
+@keyframes soft-nod {
+  0%,
+  100% {
+    transform: none;
+  }
+  22% {
+    transform: translateY(4px) scale(1.09, 0.88) rotate(-2deg);
+  }
+  48% {
+    transform: translateY(-8px) scale(0.96, 1.05) rotate(2deg);
+  }
+  69% {
+    transform: scale(1.035, 0.97);
+  }
+  85% {
+    transform: translateY(-2px);
+  }
+}
+@keyframes mochi-cuddle {
+  0%,
+  100% {
+    transform: none;
+  }
+  19% {
+    transform: translate(7px, 5px) scale(1.14, 0.8) rotate(-5deg);
+  }
+  42% {
+    transform: translate(13px, -10px) scale(0.94, 1.09) rotate(4deg);
+  }
+  62% {
+    transform: translate(10px, 2px) scale(1.065, 0.94) rotate(-3deg);
+  }
+  80% {
+    transform: translate(5px, -2px) scale(0.99, 1.02);
+  }
+}
+@keyframes soft-settle {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  25% {
+    transform: scale(1.045, 0.95);
+    border-radius: 50% 50% 30% 30% / 72% 72% 28% 28%;
+  }
+  55% {
+    transform: scale(0.98, 1.035);
+  }
+  78% {
+    transform: scale(1.014, 0.988);
+  }
+}
+@keyframes nibble {
+  0%,
+  100% {
+    transform: translate(0) rotate(0);
+  }
+  18% {
+    transform: translate(3px, 2px) scale(1.035, 0.97) rotate(2deg);
+  }
+  44% {
+    transform: translate(1px, -1px) scale(0.985, 1.025);
+  }
+  69% {
+    transform: translate(4px, 2px) scale(1.025, 0.975) rotate(1deg);
+  }
+}
+@keyframes mouth-nibble {
+  0%,
+  100% {
+    transform: scale(1, 0.65);
+  }
+  35% {
+    transform: scale(0.7, 1.2);
+  }
+  70% {
+    transform: scale(1.12, 0.72);
+  }
+}
+@keyframes chew-cheek {
+  0%,
+  100% {
+    opacity: 0.43;
+  }
+  50% {
+    opacity: 0.72;
+  }
+}
+@keyframes soft-eat {
+  0%,
+  100% {
+    transform: none;
+  }
+  17% {
+    transform: translate(2px, 4px) scale(1.15, 0.81);
+  }
+  38% {
+    transform: translateY(-25px) scale(0.94, 1.09) rotate(-5deg);
+  }
+  56% {
+    transform: scale(1.13, 0.85) rotate(2deg);
+  }
+  72% {
+    transform: translateY(-6px) scale(0.98, 1.04);
+  }
+  88% {
+    transform: scale(1.02, 0.98);
+  }
+}
+@keyframes belly-roll {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  38% {
+    transform: translate(3px, 1px) scale(1.12, 0.92);
+  }
+  72% {
+    transform: translate(-2px, -1px) scale(0.96, 1.09);
+  }
+}
+@keyframes internal-rub-left {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(-14deg);
+  }
+  50% {
+    transform: translate(9px, 3px) rotate(-26deg);
+  }
+}
+@keyframes internal-rub-right {
+  0%,
+  100% {
+    transform: translate(0, 3px) rotate(14deg);
+  }
+  50% {
+    transform: translate(-9px, 0) rotate(26deg);
+  }
+}
+@keyframes soft-sigh {
+  0%,
+  100% {
+    transform: none;
+  }
+  24% {
+    transform: translateY(-4px) scale(0.96, 1.065) rotate(-2deg);
+  }
+  58% {
+    transform: translateY(3px) scale(1.08, 0.9) rotate(2deg);
+  }
+  82% {
+    transform: scale(1.02, 0.98);
+  }
+}
+@keyframes playful-offer {
+  0%,
+  100% {
+    transform: none;
+  }
+  16% {
+    transform: scale(1.11, 0.87);
+  }
+  38% {
+    transform: translate(3px, -14px) scale(0.96, 1.06) rotate(-6deg);
+  }
+  58% {
+    transform: translate(5px, 1px) scale(1.06, 0.94);
+  }
+  74%,
+  85% {
+    transform: translate(7px, -2px) rotate(4deg);
+  }
+}
+@keyframes little-happy {
+  0%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: translateY(-3px) rotate(-4deg) scale(1.025, 0.98);
+  }
+  65% {
+    transform: rotate(3deg);
+  }
+}
+@keyframes big-happy {
+  0%,
+  100% {
+    transform: none;
+  }
+  13% {
+    transform: scale(1.2, 0.73);
+  }
+  31% {
+    transform: translateY(-39px) rotate(-9deg) scale(0.91, 1.12);
+  }
+  47% {
+    transform: scale(1.18, 0.79) rotate(3deg);
+  }
+  64% {
+    transform: translateY(-21px) rotate(7deg) scale(0.97, 1.07);
+  }
+  80% {
+    transform: scale(1.07, 0.94);
+  }
+  91% {
+    transform: translateY(-3px);
+  }
+}
+@keyframes sleepy-mochi {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: translateY(4px) scale(1.04, 0.95) rotate(3deg);
+  }
+}
+@keyframes collect {
+  0% {
+    opacity: 0;
+    transform: translate(16px, -14px) rotate(10deg) scale(0.8);
+  }
+  15% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 1;
+    transform: translate(-65px, 12px) rotate(-12deg) scale(0.8);
+  }
+  72%,
+  100% {
+    opacity: 0;
+    transform: translate(-75px, 20px) scale(0.1);
+  }
+}
+@keyframes offer-card {
+  0% {
+    opacity: 0;
+    transform: translate(-35px, 10px) rotate(-15deg) scale(0.6);
+  }
+  22% {
+    opacity: 1;
+  }
+  48%,
+  85% {
+    opacity: 1;
+    transform: translate(9px, -5px) rotate(5deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(14px, -5px) rotate(5deg);
+  }
+}
+@keyframes sparkle {
+  0%,
+  18% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  34% {
+    opacity: 0.8;
+  }
+  88%,
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) rotate(25deg) scale(0.8);
+  }
+}
+
+.pet-stage:not([data-action="idle"]) .blob {
+  animation: none;
+}
+.pet-stage[data-action="watching"] .blob {
+  animation: mochi-breathe 9s ease-in-out infinite;
+}
+.pet-stage[data-action="hover"] .motion {
+  animation: soft-look 1.8s ease both;
+}
+.pet-stage[data-expression="hover"] .face {
+  transform: translate(calc(var(--look-x) - 3px), calc(var(--look-y) - 1px))
+    rotate(-4deg);
+}
+.pet-stage[data-action="pat-low"] .motion {
+  animation: soft-nod 2s ease both;
+}
+.pet-stage[data-action="pat-high"] .motion {
+  animation: mochi-cuddle 2.5s ease both;
+}
+.pet-stage:is(
+    [data-expression="pat-low"],
+    [data-expression="pat-high"],
+    [data-expression="fed"],
+    [data-expression="relief"],
+    [data-expression="happy"],
+    [data-expression="celebrate"],
+    [data-expression="stretch"],
+    [data-expression="sleepy"],
+    [data-expression="blink"]
+  )
+  :is(.eye-dot, .eye-glint) {
+  opacity: 0;
+}
+.pet-stage:is(
+    [data-expression="pat-low"],
+    [data-expression="pat-high"],
+    [data-expression="fed"],
+    [data-expression="relief"],
+    [data-expression="happy"],
+    [data-expression="celebrate"],
+    [data-expression="stretch"],
+    [data-expression="sleepy"],
+    [data-expression="blink"]
+  )
+  .eye-smile {
+  opacity: 1;
+}
+.pet-stage:is(
+    [data-expression="pat-high"],
+    [data-expression="fed"],
+    [data-expression="celebrate"]
+  )
+  .cheek {
+  opacity: 0.78;
+}
+.pet-stage[data-expression="pat-high"] .face {
+  transform: translate(calc(var(--look-x) + 2px), calc(var(--look-y) + 4px))
+    rotate(3deg);
+}
+.pet-stage[data-action="pat-high"] .blob {
+  animation: soft-settle 2.5s ease both;
+}
+.pet-stage[data-action="pat-high"] .particles i:nth-child(2),
+.pet-stage[data-action="pat-high"] .particles i:nth-child(4) {
+  animation: sparkle 2.5s ease both;
+}
+.pet-stage[data-action="save"] .motion {
+  animation: soft-look 2.2s ease both;
+}
+.pet-stage[data-action="save"] .token {
+  animation: collect 2.2s ease both;
+}
+.pet-stage[data-action="feeding"] .motion {
+  animation: nibble 1.2s ease 3;
+}
+.pet-stage[data-action="feeding"] .mouth {
+  fill: #7f7687;
+  stroke-width: 1.5;
+  animation: mouth-nibble 0.6s ease 6;
+}
+.pet-stage[data-expression="feeding"] .cheek {
+  animation: chew-cheek 0.6s ease 6;
+}
+.pet-stage[data-expression="feeding"] .face {
+  transform: translate(calc(var(--look-x) + 2px), calc(var(--look-y) + 5px))
+    rotate(2deg);
+}
+.pet-stage[data-action="fed"] .motion {
+  animation: soft-eat 2.6s ease both;
+}
+.pet-stage[data-action="fed"] .blob {
+  animation: soft-settle 2.6s ease both;
+}
+.pet-stage[data-action="fed"] .token {
+  animation: collect 1s ease both;
+}
+.pet-stage[data-action="fed"] .particles i:nth-child(odd) {
+  animation: sparkle 2.6s ease both;
+}
+.pet-stage[data-action="digesting"] .belly {
+  animation: belly-roll 1.7s ease 2;
+}
+.pet-stage[data-action="digesting"] .blob {
+  animation: soft-settle 3.4s ease both;
+}
+.pet-stage[data-action="digesting"] .fold {
+  opacity: 0.66;
+}
+.pet-stage[data-action="digesting"] .fold-left {
+  animation: internal-rub-left 1.7s ease 2;
+}
+.pet-stage[data-action="digesting"] .fold-right {
+  animation: internal-rub-right 1.7s ease 2;
+}
+.pet-stage[data-action="relief"] .motion {
+  animation: soft-sigh 2.8s ease both;
+}
+.pet-stage[data-expression="relief"] .face {
+  transform: translate(calc(var(--look-x) - 1px), calc(var(--look-y) + 6px))
+    rotate(3deg);
+}
+.pet-stage[data-action="offer"] .motion {
+  animation: playful-offer 2.8s ease both;
+}
+.pet-stage[data-action="offer"] .little-card {
+  animation: offer-card 2.8s ease both;
+}
+.pet-stage[data-expression="offer"] .face {
+  transform: translate(calc(var(--look-x) + 3px), calc(var(--look-y) + 1px))
+    rotate(3deg);
+}
+.pet-stage[data-action="happy"] .motion {
+  animation: little-happy 2.2s ease both;
+}
+.pet-stage[data-action="celebrate"] .motion {
+  animation: big-happy 3s ease both;
+}
+.pet-stage[data-action="celebrate"] .blob {
+  animation: soft-settle 3s ease both;
+}
+.pet-stage[data-action="celebrate"] .particles i {
+  animation: sparkle 3s ease both;
+}
+.pet-stage[data-action="stretch"] .motion {
+  animation: soft-sigh 2.5s ease both;
+}
+.pet-stage[data-action="sleepy"] .motion {
+  animation: sleepy-mochi 3s ease both;
+}
+.paused *,
+.paused *::before,
+.paused *::after {
+  animation-play-state: paused !important;
+}
+.reduced
+  :is(
+    .motion,
+    .blob,
+    .mouth,
+    .cheek,
+    .belly,
+    .fold,
+    .particles i,
+    .token,
+    .little-card
+  ) {
+  animation: none !important;
+}
+.reduced .particles {
+  display: none;
+}
+.reduced .face {
+  transition: none;
+}
+.reduced .pet-stage[data-action="offer"] .little-card {
+  opacity: 1;
+  transform: rotate(4deg);
+}
+.reduced .pet-stage[data-action="pat-high"] .motion {
+  transform: translateX(10px) rotate(-4deg);
+}
+.reduced .pet-stage[data-action="save"] .token {
+  opacity: 1;
+  transform: translate(-60px, 10px);
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0s !important;
+  }
+}
+
+/* Scoped inside Shadow DOM; the rest of the approved UI cannot inherit these rules. */
+.soft-pet {
+  --look-x: 0px;
+  --look-y: 0px;
+  font-family: inherit;
+  color: #364154;
+}
+.soft-pet * {
+  box-sizing: border-box;
+}
+.pet-stage {
+  margin: 0;
+}
+.pet-button {
+  padding: 0;
+  cursor: pointer;
+  outline: none;
+}
+.pet-button:focus-visible {
+  outline: 2px solid #ac9dbd;
+  outline-offset: 3px;
+}
+.pet-props {
+  pointer-events: none;
+}
+@keyframes soft-blink {
+  0%,
+  84%,
+  87%,
+  100% {
+    transform: scaleY(1);
+  }
+  85.5% {
+    transform: scaleY(0.08);
+  }
+}
+.pet-stage:is([data-action="idle"], [data-action="watching"])
+  :is(.eye-dot, .eye-glint) {
+  animation: soft-blink 17s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes share-card {
+  0% {
+    opacity: 0;
+    transform: translate(-35px, 10px) rotate(-15deg) scale(0.6);
+  }
+  25% {
+    opacity: 1;
+  }
+  55%,
+  80% {
+    opacity: 1;
+    transform: translate(40px, -9px) rotate(7deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(44px, -4px) rotate(7deg);
+  }
+}
+.pet-stage[data-scene="companion"][data-action="celebrate"] .little-card {
+  animation: share-card 3s ease both;
+}
+.reduced :is(.eye-dot, .eye-glint) {
+  animation: none !important;
+}
+.reduced .pet-stage[data-action="celebrate"] .little-card {
+  opacity: 0;
+  animation: none !important;
+}
+
+/* B: a single finite visit to the card edge, with no layout or focus effects. */
+@keyframes pet-excursion {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  22% {
+    transform: translate(calc(var(--reach-x) * 0.65), -12px);
+  }
+  42%,
+  67% {
+    transform: translate(var(--reach-x), var(--reach-y));
+  }
+  84% {
+    transform: translate(calc(var(--reach-x) * 0.35), -7px);
+  }
+}
+.pet-stage.excursion {
+  animation: pet-excursion 2.7s ease-in-out both;
+  pointer-events: none;
+}
+@media (max-width: 1049px) {
+  .pet-stage.excursion {
+    animation: none !important;
+  }
+}
+.reduced .pet-stage.excursion {
+  animation: none !important;
+}
+
+/* Relationship liquid belongs only to the primary pet's isolated ShadowRoot. */
+.blob {border:0;background:radial-gradient(ellipse at 30% 18%,#fffdf6b3,transparent 62%),linear-gradient(140deg,#f9eefa66,#eaf4fc55);box-shadow:inset 3px 6px 14px #ffffffc2,inset -2px -5px 10px #9daec51c,0 4px 12px #aab4c218;}
+.tint {opacity:.09;}
+.relationship-liquid {position:absolute;inset:0;width:100%;height:100%;filter:saturate(var(--liquid-vitality,.8)) blur(.7px);opacity:.78;pointer-events:none;}
+.liquid-level {transition:transform 1.6s ease-in-out;}
+.liquid-back {fill:#c9def4;opacity:.6;}
+.liquid-sway {transform-origin:90px 8px;animation:liquid-rest 8s ease-in-out infinite;}
+.pet-stage:not([data-action="idle"]):not([data-action="watching"]) .liquid-sway {animation:liquid-response 1.3s ease-in-out 3;}
+.growth-heart {position:absolute;left:47%;top:30px;color:#dca2be;font:26px LexiUI,sans-serif;pointer-events:none;opacity:0;animation:relationship-heart 2.1s ease-out both;}
+@keyframes liquid-rest {0%,100%{transform:rotate(-1deg) translateY(1px)}50%{transform:rotate(1deg) translateY(-1px)}}
+@keyframes liquid-response {0%,100%{transform:rotate(0) translateY(0)}25%{transform:rotate(-6deg) translateY(2px)}65%{transform:rotate(4deg) translateY(-1px)}}
+@keyframes relationship-heart {0%{opacity:0;transform:translateY(10px) scale(.6)}25%{opacity:.9}100%{opacity:0;transform:translateY(-30px) scale(1.15)}}
+.paused .liquid-sway,.paused .growth-heart {animation-play-state:paused;}
+.reduced .liquid-sway,.reduced .growth-heart {animation:none;}
+.reduced .liquid-level {transition:none;}
+@media(prefers-reduced-motion:reduce){.liquid-sway,.growth-heart{animation:none!important}.liquid-level{transition:none!important}}
+
+/* Soft glass volume: a curved meniscus, submerged depth and a delayed surface response. */
+.blob{border:0;box-shadow:inset 3px 7px 15px #ffffffa8,inset -3px -7px 13px #a6b6ce16,0 5px 16px #aab4c21a;}
+.relationship-liquid{opacity:.86;filter:saturate(var(--liquid-vitality,.8)) blur(.65px)}
+.liquid-back{fill:#c4d7f0;opacity:.44}.liquid-front{opacity:.83}.liquid-meniscus{fill:none;stroke:#fff4fc;stroke-opacity:.58;stroke-width:2.2;filter:blur(.8px)}.liquid-volume{fill:#b5c4ea;opacity:.18;filter:blur(13px)}.liquid-caustic{fill:none;stroke:#fff9ed;stroke-width:6;opacity:.22;filter:blur(4px)}
+.liquid-sway{animation:liquid-rest 9.5s ease-in-out infinite;transform-origin:90px 7px}.pet-stage:not([data-action="idle"]):not([data-action="watching"]) .liquid-sway{animation:liquid-response 1.65s cubic-bezier(.36,.02,.25,1) 2;animation-delay:65ms}
+@keyframes liquid-rest{0%,100%{transform:rotate(-1.1deg) translateY(.4px)}42%{transform:rotate(.7deg) translateY(-.9px)}68%{transform:rotate(.2deg) translateY(.2px)}}
+@keyframes liquid-response{0%{transform:rotate(0) translateY(0)}19%{transform:rotate(-7deg) translateY(2px)}43%{transform:rotate(4.5deg) translateY(-1px)}64%{transform:rotate(-2.5deg) translateY(.8px)}82%{transform:rotate(1deg)}100%{transform:rotate(0) translateY(0)}}
+.reduced .liquid-sway{animation:none!important}.paused .liquid-sway{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){.liquid-sway{animation:none!important}}
+
+/* A completed small drill is a brief sidebar sigh, not the full set celebration. */
+.pet-stage[data-feedback-scale="small"] .motion{animation:small-digestion-relief 1.1s ease-in-out both}.pet-stage[data-feedback-scale="small"] .face{transform:translate(var(--look-x),calc(var(--look-y) + 1px)) rotate(1deg)}.pet-stage[data-feedback-scale="small"] .belly{animation:belly-roll .8s ease 1}.pet-stage[data-feedback-scale="small"] .liquid-sway{animation:liquid-response .9s ease 1}.pet-stage[data-feedback-scale="small"] .pet-props{display:none}
+@keyframes small-digestion-relief{0%,100%{transform:translateY(0) scale(1)}40%{transform:translateY(1px) scale(1.035,.97)}72%{transform:translateY(-2px) scale(.99,1.015)}}
+.reduced .pet-stage[data-feedback-scale="small"] :is(.motion,.belly,.liquid-sway){animation:none!important}
+
+/* Facial experiment only: persistent SVG layers fade between the existing reaction semantics. */
+.facial-layer{opacity:0;transition:opacity 210ms ease,transform 260ms ease;transform-origin:55px 28px;pointer-events:none;}
+.facial-layer[data-visible="true"]{opacity:1;}
+.facial-pupil{fill:currentColor;transform-box:fill-box;transform-origin:center;}
+.facial-glint{fill:white;opacity:.86;}
+.facial-eye-line,.facial-brow{fill:none;stroke:currentColor;stroke-width:2.9;stroke-linecap:round;stroke-linejoin:round;}
+.facial-brow{stroke-width:1.6;opacity:.7;}
+.facial-mouth{stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;transform-origin:55px 30px;}
+.facial-cheek{fill:#e89db7;filter:blur(1px);}
+.pet-stage[data-face="enjoying"] .refined-face{transform:translate(calc(var(--look-x) + 2px),calc(var(--look-y) + 4px)) rotate(3deg);}
+.pet-stage[data-face="surprised"] .refined-face{transform:translate(var(--look-x),calc(var(--look-y) - 2px)) rotate(-2deg);}
+.pet-stage[data-face="eating"] .facial-layer[data-visible="true"] .facial-mouth{animation:facial-nibble .38s ease-in-out 3;}
+.pet-stage:is([data-action="pat-low"],[data-action="pat-high"])[data-face="surprised"] .motion{animation:facial-surprise .9s ease both;}
+.pet-stage[data-action="pat-low"][data-face="enjoying"] .motion{animation:mochi-cuddle 2.2s ease both;}
+.pet-stage:is([data-face="calm"],[data-face="curious"],[data-face="focused"],[data-face="expectant"]) .facial-layer[data-visible="true"] .facial-pupil{animation:soft-blink 19s ease-in-out infinite;}
+@keyframes facial-nibble{0%,100%{transform:scale(1)}45%{transform:scale(.76,1.18)}}
+@keyframes facial-surprise{0%,100%{transform:translate(0,0) scale(1)}20%{transform:translate(-3px,2px) scale(1.04,.94)}52%{transform:translate(2px,-4px) scale(.97,1.04)}76%{transform:translate(-1px,0) scale(1.01,.99)}}
+.paused .facial-pupil,.paused .facial-mouth{animation-play-state:paused!important;}
+.reduced .facial-layer{transition:none!important;}
+.reduced :is(.facial-mouth,.facial-pupil),.reduced .pet-stage[data-face] .motion{animation:none!important;}
+@media(prefers-reduced-motion:reduce){.facial-layer{transition:none!important}.facial-mouth,.facial-pupil{animation:none!important}.pet-stage[data-face] .motion{animation:none!important}}

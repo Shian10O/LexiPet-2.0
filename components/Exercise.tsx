@@ -1,460 +1,807 @@
-
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { CapturedWord, PetStats, ErrorRecord } from '../types';
-import { speakText, analyzeMorphology, generateContextDrill, MorphologyOption } from '../services/geminiService';
-
+import { useContext } from "react";
+import { TutorialStorage } from "../services/tutorialSandbox";
+import { usePracticeStorage } from "../services/tutorialSandbox";
+import { tUi } from "../services/interfaceLanguage";
+import React, { useEffect, useRef, useState } from "react";
+import type {
+  CapturedWord,
+  PetStats,
+  ErrorRecord,
+  ReviewEvent,
+  WordAnalysis,
+} from "../types";
+import type { TypingProgress } from "../services/typingGuidance";
+import { companionSignal } from "../services/companionInteraction";
+import {
+  studioMaterials,
+  materialForSource,
+  studioBatch,
+  newStudioSession,
+  studioSessionKey,
+  studioSessionSchema,
+  type StudioMode,
+  type StudioMaterial,
+  type StudioSession,
+} from "../services/studioPractice";
+import { contextsOf, clozeFor, practiceWord } from "../services/learning";
+import {
+  observeTypedValue,
+  flushTypingEvidence,
+} from "../services/typingEvidence";
+import { typingError } from "../services/errors";
+import { speakText } from "../services/geminiService";
+import { textPracticePrompt } from "../services/feeding";
+import { useLexicalEntry } from "./LexicalCard";
+import SentencePracticeFlow from "./SentencePracticeFlow";
+import DigestionPractice from "./DigestionPractice";
+import InlineTyping from "./InlineTyping";
 interface Props {
   words: CapturedWord[];
   targetWord?: CapturedWord | null;
+  rewriteSentence?: string;
   petStats: PetStats;
-  onComplete: (recoveredDigestion?: number) => void;
-  onProgress?: (nextChar: string) => void;
-  initialTab?: 'WORD' | 'SENTENCE' | 'MUSCLE_MEMORY';
+  initialTab?: StudioMode | "MUSCLE_MEMORY";
+  onSelectMode?: (mode: StudioMode) => void;
+  onRecordReview: (event: ReviewEvent) => void;
+  onSaveInsight: (
+    id: string,
+    contextId: string | undefined,
+    a: WordAnalysis,
+  ) => void;
+  onLearningErrors: (errors: ErrorRecord[]) => void;
+  onKeyboardVisibility: (v: boolean) => void;
+  onProgress?: TypingProgress;
+  onComplete: (n?: number, keys?: string[]) => void;
 }
+const steps = ["COPY", "LISTEN", "TRANSLATE", "CLOZE"] as const;
 
-type ExerciseTab = 'WORD' | 'SENTENCE' | 'MUSCLE_MEMORY';
-type MuscleMode = 'MENU' | 'FOCUS' | 'MORPH' | 'CONTEXT';
-type WordStep = 'COPY' | 'TRANSLATE' | 'CLOZE' | 'LISTEN';
-
-const KEYBOARD_LAYOUT = [
-  ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
-  ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L'],
-  ['Z', 'X', 'C', 'V', 'B', 'N', 'M']
-];
-
-const Exercise: React.FC<Props> = ({ words, targetWord, petStats, onComplete, onProgress, initialTab }) => {
-  const [activeTab, setActiveTab] = useState<ExerciseTab>(initialTab || 'WORD');
-  const [wordMode, setWordMode] = useState<'SEQUENTIAL' | 'SHUFFLE'>('SEQUENTIAL');
-  
-  // Standard Exercise State
-  const [currentStepIdx, setCurrentStepIdx] = useState(0);
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [userInput, setUserInput] = useState("");
-  const [isSuccess, setIsSuccess] = useState(false);
-  const [sessionWords, setSessionWords] = useState<CapturedWord[]>([]);
-  
-  // Muscle Memory State
-  const [muscleMode, setMuscleMode] = useState<MuscleMode>('MENU');
-  const [isGenerating, setIsGenerating] = useState(false);
-  
-  // Data for Muscle Modes
-  const [focusList, setFocusList] = useState<string[]>([]); // Words to drill in Focus/Context
-  const [morphOptions, setMorphOptions] = useState<MorphologyOption[]>([]);
-  const [selectedMorph, setSelectedMorph] = useState<MorphologyOption | null>(null);
-  const [contextSentences, setContextSentences] = useState<Array<{ text: string, wordsUsed: string[] }>>([]);
-
-  const steps: WordStep[] = ['COPY', 'TRANSLATE', 'CLOZE', 'LISTEN'];
-
-  // Reset logic when tab changes
-  useEffect(() => {
-    if (initialTab) setActiveTab(initialTab);
-  }, [initialTab]);
-
-  useEffect(() => {
-    if (activeTab !== 'MUSCLE_MEMORY') {
-      if (targetWord) setSessionWords([targetWord]);
-      else setSessionWords(words.length > 5 ? [...words].sort(() => 0.5 - Math.random()).slice(0, 5) : words);
-      setCurrentIndex(0);
-      setCurrentStepIdx(0);
-      setUserInput("");
-    } else {
-        setMuscleMode('MENU');
+const modes: StudioMode[] = ["WORD", "SENTENCE", "RECALL"];
+const materialKey = (mode: StudioMode, id: string) =>
+  "lexipet_studio_material_v1:" + mode + ":" + id;
+export default function Exercise({
+  words,
+  targetWord,
+  rewriteSentence,
+  petStats,
+  initialTab = "WORD",
+  onSelectMode,
+  onRecordReview,
+  onSaveInsight,
+  onLearningErrors,
+  onKeyboardVisibility,
+  onProgress,
+  onComplete,
+}: Props) {
+  const localStorage = usePracticeStorage();
+  const tutorial = !!useContext(TutorialStorage);
+  const [activeTab, setActiveTab] = useState(initialTab);
+  const [notice, setNotice] = useState("");
+  const [storageError, setStorageError] = useState("");
+  const [picker, setPicker] = useState(false),
+    [query, setQuery] = useState(""),
+    [filter, setFilter] = useState("recent");
+  const [sessions, setSessions] = useState<Record<StudioMode, StudioSession>>(
+    () =>
+      Object.fromEntries(
+        modes.map((mode) => {
+          let saved: StudioSession | undefined;
+          try {
+            saved = studioSessionSchema.parse(
+              JSON.parse(
+                localStorage.getItem(studioSessionKey(mode)) || "null",
+              ),
+            );
+          } catch {}
+          let source: StudioMaterial | undefined;
+          if (mode === initialTab) {
+            if (mode === "WORD" && targetWord)
+              source = studioMaterials([targetWord], "WORD")[0];
+            else if (rewriteSentence)
+              source = materialForSource(
+                words,
+                rewriteSentence,
+                targetWord || undefined,
+              );
+          }
+          if (source && saved?.batch[saved.index]?.id !== source.id) {
+            try {
+              if (saved)
+                localStorage.setItem(
+                  materialKey(mode, saved.batch[saved.index].id),
+                  JSON.stringify(saved),
+                );
+            } catch {}
+            saved = newStudioSession([source]);
+          }
+          return [
+            mode,
+            saved ||
+              newStudioSession(
+                source ? [source] : studioBatch(studioMaterials(words, mode)),
+              ),
+          ];
+        }),
+      ) as Record<StudioMode, StudioSession>,
+  );
+  const sessionsRef = useRef(sessions);
+  sessionsRef.current = sessions;
+  const [chineseVisible, setChineseVisible] = useState(false);
+  const field = useRef<HTMLInputElement>(null);
+  const mode: StudioMode = activeTab === "MUSCLE_MEMORY" ? "WORD" : activeTab;
+  const session = sessions[mode],
+    material = session.batch[session.index];
+  const sourceWord =
+    words.find((w) => w.id === material?.wordId) ||
+    (targetWord?.id === material?.wordId ? targetWord : undefined);
+  const currentWord = sourceWord
+    ? {
+        ...sourceWord,
+        contextSentence: material.sentence,
+        originalForm: clozeFor({
+          ...sourceWord,
+          contextSentence: material.sentence,
+        }).answer,
+      }
+    : undefined;
+  const step = steps[session.step];
+  const lexical = useLexicalEntry(
+    currentWord?.word || "",
+    currentWord?.analysis.lexical,
+    tutorial,
+  );
+  const save = (m: StudioMode, next: StudioSession, retainInput = false) => {
+    try {
+      localStorage.setItem(studioSessionKey(m), JSON.stringify(next));
+      const updated = { ...sessionsRef.current, [m]: next };
+      sessionsRef.current = updated;
+      setSessions(updated);
+      setStorageError("");
+      return true;
+    } catch {
+      if (retainInput) {
+        const updated = { ...sessionsRef.current, [m]: next };
+        sessionsRef.current = updated;
+        setSessions(updated);
+      }
+      setStorageError(
+        tUi("This draft could not be saved. Keep this page open and retry before changing material."),
+      );
+      return false;
     }
-  }, [words, targetWord, activeTab]);
-
-  const currentWord = sessionWords[currentIndex];
-  const currentStep = steps[currentStepIdx];
-
-  // Helper: Highlight Root
-  const renderHighlightedWord = (word: string, root: string) => {
-    const escapedRoot = root.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const parts = word.split(new RegExp(`(${escapedRoot})`, 'gi'));
-    return (
-        <span>
-            {parts.map((part, i) => 
-                part.toLowerCase() === root.toLowerCase() 
-                ? <span key={i} className="text-indigo-600 font-black bg-indigo-50 px-1 rounded-md mx-0.5">{part}</span> 
-                : <span key={i} className="text-slate-700">{part}</span>
-            )}
-        </span>
+  };
+  useEffect(() => {
+    for (const m of modes)
+      if (!localStorage.getItem(studioSessionKey(m)))
+        save(m, sessionsRef.current[m]);
+  }, []);
+  useEffect(() => {
+    setActiveTab(initialTab);
+    setPicker(false);
+  }, [initialTab]);
+  useEffect(() => {
+    onKeyboardVisibility(true);
+  }, [activeTab]);
+  useEffect(() => () => { if (!tutorial) flushTypingEvidence(); }, [tutorial]);
+  useEffect(() => {
+    setChineseVisible(false);
+    if (mode === "WORD") field.current?.focus();
+  }, [mode, material?.id, session.step]);
+  useEffect(() => {
+    if (mode === "RECALL" || activeTab === "MUSCLE_MEMORY") return;
+    const visible = mode === "SENTENCE" || step === "COPY";
+    const target =
+      mode === "SENTENCE"
+        ? material?.sentence
+        : step === "CLOZE" && currentWord
+          ? clozeFor(currentWord).answer
+          : currentWord?.word;
+    onProgress?.(visible ? target?.[session.input.length] || "" : "", {
+      answerVisibility: visible ? "visible" : "hidden",
+      inputMode: visible ? "copy" : "recall",
+    });
+  }, [mode, material?.id, session.step, session.input]);
+  // Bootstrap an empty pool once asynchronous source data arrives; never reset an active snapshot.
+  useEffect(() => {
+    for (const m of modes)
+      if (!sessionsRef.current[m].batch.length && words.length)
+        save(m, newStudioSession(studioBatch(studioMaterials(words, m))));
+  }, [words]);
+  const preserve = (m: StudioMode) => {
+    const s = sessionsRef.current[m];
+    try {
+      const card = s.batch[s.index];
+      if (card) {
+        const key = materialKey(m, card.id);
+        // A fresh random card must not overwrite an older unfinished draft of the same material.
+        const older = studioSessionSchema.safeParse(
+          JSON.parse(localStorage.getItem(key) || "null"),
+        );
+        if (
+          s.input ||
+          s.step > 0 ||
+          s.completed ||
+          !older.success ||
+          older.data.completed
+        )
+          localStorage.setItem(key, JSON.stringify(s));
+      }
+      return true;
+    } catch {
+      setStorageError(
+        tUi("Your draft could not be saved. Material was not changed."),
+      );
+      return false;
+    }
+  };
+  const switchMaterial = (m: StudioMode, next: StudioMaterial) => {
+    if (!preserve(mode)) return;
+    let restored: StudioSession | undefined;
+    try {
+      restored = studioSessionSchema.parse(
+        JSON.parse(localStorage.getItem(materialKey(m, next.id)) || "null"),
+      );
+      if (restored.completed) restored = undefined;
+    } catch {}
+    // A restored card keeps its own progress, not the batch index of another material.
+    const nextSession = restored
+      ? {
+          ...restored,
+          batch: restored.batch.map((m, i) =>
+            i === restored!.index ? next : m,
+          ),
+        }
+      : newStudioSession([next]);
+    if (save(m, nextSession)) {
+      setActiveTab(m);
+      onSelectMode?.(m);
+      setPicker(false);
+      setNotice(
+        tUi("Previous draft kept on this device. Choose that material to resume it."),
+      );
+    }
+  };
+  const newBatch = () => {
+    if (!preserve(mode)) return;
+    const current = sessionsRef.current[mode];
+    const previous = [
+      current.batch[current.index]?.id,
+      ...current.batch.map((m) => m.id),
+    ].filter(Boolean);
+    if (
+      save(
+        mode,
+        newStudioSession(studioBatch(studioMaterials(words, mode), previous)),
+      )
+    )
+      setNotice(tUi("Previous drafts kept. A new small batch is ready."));
+  };
+  const nextCard = () => {
+    const s = sessionsRef.current[mode];
+    if (!preserve(mode)) return;
+    if (s.index + 1 < s.batch.length)
+      save(mode, {
+        ...s,
+        index: s.index + 1,
+        step: 0,
+        input: "",
+        completed: false,
+        practiceId: crypto.randomUUID(),
+      });
+    else {
+      companionSignal({
+        type: "practice_completed",
+        id: s.practiceId + ":batch",
+      });
+      newBatch();
+    }
+  };
+  const record = (
+    s: StudioSession,
+    m: StudioMaterial,
+    kind: "word" | "sentence",
+    answer: string,
+  ) => {
+    const targets =
+      kind === "word"
+        ? [{ wordId: m.wordId!, contextId: m.contextId }]
+        : m.targets;
+    (targets.length
+      ? targets
+      : [{ wordId: "studio-text", contextId: undefined }]
+    ).forEach((t) =>
+      onRecordReview({
+        id: s.practiceId + ":" + kind + ":" + t.wordId,
+        wordId: t.wordId,
+        contextId: t.contextId,
+        contextSentence: m.sentence,
+        mode: "type",
+        outcome: "practice",
+        answer,
+        timestamp: Date.now(),
+        ...(kind === "word"
+          ? { studioPractice: { kind: "word", steps: [...steps] } }
+          : {
+              sentenceEvidence: {
+                typedSentence: answer,
+                sentenceTypingCompleted: true,
+              },
+            }),
+      }),
     );
   };
-
-  // --- Input Logic ---
-  const getTargetText = () => {
-    if (activeTab === 'MUSCLE_MEMORY') {
-        if (muscleMode === 'FOCUS') return focusList[currentIndex] || "";
-        if (muscleMode === 'MORPH' && selectedMorph) return selectedMorph.words[currentIndex]?.word || "";
-        if (muscleMode === 'CONTEXT') return contextSentences[currentIndex]?.text || "";
-        return "";
-    }
-    if (!currentWord) return "";
-    if (activeTab === 'SENTENCE') return currentWord.contextSentence;
-    return currentWord.word;
-  };
-
+  const target =
+    mode === "SENTENCE"
+      ? material?.sentence
+      : currentWord
+        ? step === "CLOZE"
+          ? clozeFor(currentWord).answer
+          : currentWord.word
+        : "";
+  const correct =
+    !!target &&
+    (mode === "SENTENCE"
+      ? session.input === target
+      : session.input.trim().toLowerCase() === target.toLowerCase());
   useEffect(() => {
-    if (onProgress) {
-        const target = getTargetText();
-        if (target) onProgress(target[userInput.length]);
+    if (mode !== "WORD" || !correct || !material || !currentWord || session.completed) return;
+    const timer = setTimeout(() => {
+      const s = sessionsRef.current.WORD;
+      if (s.step < 3) save("WORD", { ...s, step: s.step + 1, input: "" });
+      else {
+        record(s, material, "word", currentWord.word);
+        save("WORD", {...s, completed:true});
+      }
+    }, 650);
+    return () => clearTimeout(timer);
+  }, [mode, material?.id, session.step, correct, session.completed]);
+  const changeWord = (value: string) => {
+    if (correct || !currentWord || !material) return;
+    const condition = step === "COPY" ? "copy" : "hidden";
+    observeTypedValue(
+      session.practiceId,
+      currentWord.id + ":" + step,
+      condition,
+      target || "",
+      session.input,
+      value,
+    );
+    if (value.length > session.input.length) {
+      const errors: ErrorRecord[] = [];
+      for (let i = session.input.length; i < value.length; i++)
+        if (value[i]?.toLowerCase() !== target?.[i]?.toLowerCase())
+          errors.push({
+            ...typingError({
+              target: target || "",
+              targetWord: currentWord.word,
+              actual: value[i],
+              position: i,
+              timestamp: Date.now(),
+              wordId: currentWord.id,
+              context: material.sentence,
+              mode: "free-practice",
+            }),
+            practiceId: session.practiceId,
+            inputCondition: condition,
+          });
+      if (errors.length) onLearningErrors(errors);
     }
-  }, [userInput, activeTab, muscleMode, currentIndex, selectedMorph, focusList, contextSentences]);
-
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const val = e.target.value;
-    setUserInput(val);
-    const target = getTargetText();
-    
-    if (val.trim().toLowerCase() === target.toLowerCase().trim()) {
-      setIsSuccess(true);
-      setTimeout(() => {
-        setIsSuccess(false);
-        setUserInput("");
-        
-        // --- Muscle Memory Flow ---
-        if (activeTab === 'MUSCLE_MEMORY') {
-            if (muscleMode === 'FOCUS') {
-                if (currentIndex < focusList.length - 1) setCurrentIndex(prev => prev + 1);
-                else { onComplete(20); setMuscleMode('MENU'); }
-            } else if (muscleMode === 'MORPH' && selectedMorph) {
-                if (currentIndex < selectedMorph.words.length - 1) setCurrentIndex(prev => prev + 1);
-                else { 
-                    // Finished one root, go back to Morph Options or Menu
-                    setSelectedMorph(null); // Back to options
-                    onComplete(10);
-                }
-            } else if (muscleMode === 'CONTEXT') {
-                if (currentIndex < contextSentences.length - 1) setCurrentIndex(prev => prev + 1);
-                else { onComplete(30); setMuscleMode('MENU'); }
-            }
-            return;
+    save("WORD", { ...session, input: value }, true);
+  };
+  const finishSentence = () => {
+    const s = sessionsRef.current.SENTENCE,
+      m = s.batch[s.index];
+    if (s.completed || s.input !== m.sentence) return;
+    flushTypingEvidence();
+    record(s, m, "sentence", s.input);
+    save("SENTENCE", { ...s, completed: true });
+  };
+  useEffect(() => {
+    if (mode === "SENTENCE" && correct && !session.completed) finishSentence();
+  }, [mode, material?.id, correct, session.completed]);
+  if (activeTab === "MUSCLE_MEMORY")
+    return (
+      <DigestionPractice
+        errors={petStats.errorRecords}
+        attempts={petStats.typingAttempts}
+        words={words}
+        onTypingErrors={onLearningErrors}
+        onComplete={onComplete}
+        onProgress={onProgress}
+        onPracticeWord={(w) =>
+          switchMaterial("WORD", studioMaterials([w], "WORD")[0])
         }
-
-        // --- Standard Flow ---
-        if (activeTab === 'WORD' && wordMode === 'SEQUENTIAL') {
-          if (currentStepIdx < 3) setCurrentStepIdx(prev => prev + 1);
-          else {
-            if (currentIndex < sessionWords.length - 1) {
-              setCurrentStepIdx(0);
-              setCurrentIndex(prev => prev + 1);
-            } else onComplete();
-          }
-        } else {
-          if (currentIndex < sessionWords.length - 1) {
-            if (activeTab === 'WORD') setCurrentStepIdx(Math.floor(Math.random() * 4));
-            setCurrentIndex(prev => prev + 1);
-          } else onComplete();
-        }
-      }, 800);
-    }
-  };
-
-  // --- Muscle Memory Handlers ---
-  const startFocusMode = () => {
-    const focusItems = petStats.focusWords && petStats.focusWords.length > 0 
-        ? petStats.focusWords 
-        : ["practice", "focus", "vocabulary"]; // Fallback
-    setFocusList(focusItems);
-    setCurrentIndex(0);
-    setMuscleMode('FOCUS');
-    setUserInput("");
-  };
-
-  const startMorphMode = async () => {
-    setIsGenerating(true);
-    try {
-        // Use last 50 errors for long-term analysis
-        const history = petStats.errorRecords.slice(-50);
-        const options = await analyzeMorphology(history);
-        setMorphOptions(options);
-        setMuscleMode('MORPH');
-        setSelectedMorph(null);
-    } catch (e) {
-        console.error(e);
-    } finally {
-        setIsGenerating(false);
-    }
-  };
-
-  const startContextMode = async () => {
-    setIsGenerating(true);
-    try {
-        const focusItems = petStats.focusWords || [];
-        // If not enough focus words, grab some from general history or defaults
-        const drillWords = focusItems.length > 0 ? focusItems : ["focus", "energy", "persistent"];
-        const sentences = await generateContextDrill(drillWords);
-        setContextSentences(sentences);
-        setCurrentIndex(0);
-        setMuscleMode('CONTEXT');
-        setUserInput("");
-    } catch (e) {
-        console.error(e);
-    } finally {
-        setIsGenerating(false);
-    }
-  };
-
-  // --- HEATMAP Logic for Morph Mode ---
-  const errorMap = useMemo(() => {
-      const map: Record<string, number> = {};
-      petStats.errorRecords.forEach(e => {
-          const c = e.targetChar.toUpperCase();
-          map[c] = (map[c] || 0) + 1;
-      });
-      return map;
-  }, [petStats.errorRecords]);
-
-  // --- Render Functions ---
-
-  const renderMuscleMenu = () => (
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 animate-in zoom-in-95 duration-300">
-          <div onClick={startFocusMode} className="bg-white p-8 rounded-[40px] border border-slate-100 shadow-xl hover:border-indigo-500 hover:shadow-indigo-100 cursor-pointer transition-all group">
-              <div className="w-16 h-16 bg-indigo-50 rounded-full flex items-center justify-center text-indigo-600 text-2xl mb-6 group-hover:bg-indigo-600 group-hover:text-white transition-colors">
-                  <i className="fas fa-crosshairs"></i>
-              </div>
-              <h3 className="text-xl font-black text-slate-800 mb-2">Focus Vocabulary</h3>
-              <p className="text-sm text-slate-500 mb-4">Drill specific words marked for review or chronic errors.</p>
-              <span className="text-xs font-bold text-indigo-500 bg-indigo-50 px-3 py-1 rounded-full">
-                  {petStats.focusWords?.length || 0} Items Pending
-              </span>
-          </div>
-
-          <div onClick={startMorphMode} className="bg-white p-8 rounded-[40px] border border-slate-100 shadow-xl hover:border-purple-500 hover:shadow-purple-100 cursor-pointer transition-all group">
-              {isGenerating && muscleMode === 'MORPH' ? (
-                  <div className="flex flex-col items-center justify-center h-full">
-                      <div className="w-10 h-10 border-4 border-purple-500 border-t-transparent rounded-full animate-spin mb-4"></div>
-                      <span className="text-xs font-black text-purple-400 uppercase tracking-widest">Analyzing Roots...</span>
-                  </div>
-              ) : (
-                <>
-                    <div className="w-16 h-16 bg-purple-50 rounded-full flex items-center justify-center text-purple-600 text-2xl mb-6 group-hover:bg-purple-600 group-hover:text-white transition-colors">
-                        <i className="fas fa-dna"></i>
-                    </div>
-                    <h3 className="text-xl font-black text-slate-800 mb-2">Morphological Mastery</h3>
-                    <p className="text-sm text-slate-500">Heal chronic issues by targeting linguistic roots and affixes.</p>
-                </>
-              )}
-          </div>
-
-          <div onClick={startContextMode} className="bg-white p-8 rounded-[40px] border border-slate-100 shadow-xl hover:border-amber-500 hover:shadow-amber-100 cursor-pointer transition-all group">
-             {isGenerating && muscleMode === 'CONTEXT' ? (
-                  <div className="flex flex-col items-center justify-center h-full">
-                      <div className="w-10 h-10 border-4 border-amber-500 border-t-transparent rounded-full animate-spin mb-4"></div>
-                      <span className="text-xs font-black text-amber-400 uppercase tracking-widest">Weaving Sentences...</span>
-                  </div>
-              ) : (
-                <>
-                    <div className="w-16 h-16 bg-amber-50 rounded-full flex items-center justify-center text-amber-600 text-2xl mb-6 group-hover:bg-amber-600 group-hover:text-white transition-colors">
-                        <i className="fas fa-layer-group"></i>
-                    </div>
-                    <h3 className="text-xl font-black text-slate-800 mb-2">Context Drill</h3>
-                    <p className="text-sm text-slate-500">Practice your focus words inside AI-generated sentences.</p>
-                </>
-              )}
-          </div>
-      </div>
+      />
+    );
+  const errorWords = new Set(
+    petStats.errorRecords.flatMap((e) =>
+      e.wordId
+        ? [e.wordId]
+        : words
+            .filter((w) => w.word.toLowerCase() === e.targetWord.toLowerCase())
+            .map((w) => w.id),
+    ),
   );
-
-  const renderVerticalListDrill = (
-      title: string, 
-      items: Array<{ display: React.ReactNode, raw: string, subtitle?: string }>, 
-      onBack: () => void
-    ) => (
-      <div className="max-w-2xl mx-auto space-y-6 animate-in slide-in-from-right-8">
-          <button onClick={onBack} className="flex items-center gap-2 text-slate-400 hover:text-indigo-600 transition-colors text-sm font-bold mb-4">
-              <i className="fas fa-arrow-left"></i> Back to Menu
-          </button>
-          
-          <div className="bg-white rounded-[40px] border border-slate-100 shadow-xl p-8 min-h-[500px]">
-             <h3 className="text-2xl font-black text-slate-800 mb-6 text-center">{title}</h3>
-             <div className="space-y-4">
-                 {items.map((item, idx) => {
-                     const isActive = idx === currentIndex;
-                     const isDone = idx < currentIndex;
-                     return (
-                        <div key={idx} className={`p-5 border-b border-slate-50 flex items-center justify-between transition-all duration-300 ${isActive ? 'bg-slate-50 shadow-inner rounded-xl scale-[1.02]' : 'opacity-50'}`}>
-                            <div className="flex items-center gap-5">
-                                <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-black shadow-sm transition-all ${isDone ? 'bg-green-500 text-white' : isActive ? 'bg-indigo-600 text-white' : 'bg-slate-200 text-slate-400'}`}>
-                                    {isDone ? <i className="fas fa-check"></i> : idx + 1}
-                                </div>
-                                <div className="flex-1">
-                                    <div className="text-lg font-bold text-slate-800 tracking-tight">{item.display}</div>
-                                    {item.subtitle && <div className="text-xs text-slate-500 mt-1">{item.subtitle}</div>}
-                                </div>
-                            </div>
-                            {isActive && (
-                                <input 
-                                    autoFocus
-                                    value={userInput}
-                                    onChange={handleInputChange}
-                                    className={`bg-white border-2 rounded-xl px-3 py-2 outline-none text-right font-bold text-indigo-900 shadow-sm transition-all w-full max-w-[200px] ${isSuccess ? 'border-green-500 text-green-600 ring-2 ring-green-100' : 'border-indigo-100 focus:border-indigo-400'}`}
-                                    placeholder="Type..."
-                                />
-                            )}
-                        </div>
-                     );
-                 })}
-             </div>
-          </div>
-      </div>
-  );
-
+  const pool = studioMaterials(words, mode)
+    .filter((m) => {
+      const w = words.find((w) => w.id === m.wordId);
+      return (
+        (filter !== "learned" || !!w?.fedAt || !!w?.isReviewed) &&
+        (filter !== "errors" ||
+          m.targets.some((t) => errorWords.has(t.wordId))) &&
+        (!query ||
+          ((w?.word || "") + " " + m.sentence)
+            .toLowerCase()
+            .includes(query.toLowerCase()))
+      );
+    })
+    .sort(
+      (a, b) =>
+        (words.find((w) => w.id === b.wordId)?.capturedAt || 0) -
+        (words.find((w) => w.id === a.wordId)?.capturedAt || 0),
+    );
+  const prompt = material
+    ? {
+        ...textPracticePrompt(material.sentence, [], false),
+        key: "studio:" + material.id,
+      }
+    : undefined;
   return (
-    <div className="max-w-4xl mx-auto py-6">
-      <div className="flex bg-white p-1.5 rounded-2xl shadow-sm border border-slate-100 mb-10">
-        {['WORD', 'SENTENCE', 'MUSCLE_MEMORY'].map(tab => (
-          <button key={tab} onClick={() => setActiveTab(tab as ExerciseTab)} className={`flex-1 py-3 rounded-xl font-bold text-sm transition-all ${activeTab === tab ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-500 hover:bg-slate-50'}`}>
-            {tab.replace('_', ' ')}
-          </button>
-        ))}
-      </div>
-
-      <div className="flex flex-col items-center">
-        {activeTab === 'MUSCLE_MEMORY' ? (
-          <div className="w-full">
-              {muscleMode === 'MENU' && renderMuscleMenu()}
-              
-              {muscleMode === 'FOCUS' && renderVerticalListDrill(
-                  "Focus Vocabulary", 
-                  focusList.map(w => ({ display: w, raw: w })), 
-                  () => setMuscleMode('MENU')
-              )}
-
-              {muscleMode === 'CONTEXT' && renderVerticalListDrill(
-                  "Context Drill",
-                  contextSentences.map(s => ({ 
-                      display: <span className="italic">"{s.text}"</span>, 
-                      raw: s.text,
-                      subtitle: `Uses: ${s.wordsUsed.join(', ')}`
-                  })),
-                  () => setMuscleMode('MENU')
-              )}
-
-              {muscleMode === 'MORPH' && (
-                  !selectedMorph ? (
-                      // Heatmap & Selection View
-                      <div className="max-w-2xl mx-auto space-y-8 animate-in fade-in">
-                          <button onClick={() => setMuscleMode('MENU')} className="text-slate-400 hover:text-indigo-600 text-sm font-bold"><i className="fas fa-arrow-left"></i> Menu</button>
-                          
-                          <div className="bg-white rounded-[40px] border border-slate-100 shadow-xl p-8">
-                             <h3 className="text-center font-black text-slate-800 mb-6">Historical Error Heatmap</h3>
-                             <div className="flex flex-col gap-1 bg-slate-50 p-6 rounded-3xl border border-slate-100 items-center mb-8">
-                                {KEYBOARD_LAYOUT.map((row, i) => (
-                                    <div key={i} className="flex justify-center gap-1" style={{ paddingLeft: i*15 }}>
-                                        {row.map(char => {
-                                            const weight = errorMap[char] || 0;
-                                            let color = 'bg-white text-slate-300 border-slate-100';
-                                            if (weight > 10) color = 'bg-red-500 text-white border-red-400';
-                                            else if (weight > 3) color = 'bg-orange-300 text-white border-orange-200';
-                                            else if (weight > 0) color = 'bg-indigo-100 text-indigo-400 border-indigo-200';
-                                            return <div key={char} className={`w-8 h-8 rounded-lg flex items-center justify-center font-bold text-xs border-b-2 ${color}`}>{char}</div>;
-                                        })}
-                                    </div>
-                                ))}
-                             </div>
-
-                             <h4 className="text-sm font-black text-slate-400 uppercase tracking-widest text-center mb-4">Detected Linguistic Fractures</h4>
-                             <div className="grid grid-cols-1 gap-4">
-                                {morphOptions.map((opt, i) => (
-                                    <div key={i} onClick={() => setSelectedMorph(opt)} className="bg-white p-5 rounded-2xl border border-slate-100 hover:border-purple-400 hover:shadow-lg cursor-pointer flex justify-between items-center group active:scale-95 transition-all">
-                                        <div>
-                                            <span className="text-2xl font-black text-slate-800 group-hover:text-purple-600">{opt.root}</span>
-                                            <p className="text-xs text-slate-500 italic">"{opt.rootMeaning}"</p>
-                                        </div>
-                                        <div className="bg-slate-50 text-slate-400 px-3 py-1 rounded-lg text-xs font-bold group-hover:bg-purple-100 group-hover:text-purple-600">
-                                            {opt.words.length} Words
-                                        </div>
-                                    </div>
-                                ))}
-                             </div>
-                          </div>
-                      </div>
-                  ) : (
-                      // Drill View
-                      renderVerticalListDrill(
-                          `Root Mastery: ${selectedMorph.root}`,
-                          selectedMorph.words.map(w => ({
-                              display: renderHighlightedWord(w.word, selectedMorph.root),
-                              raw: w.word,
-                              subtitle: w.definition
-                          })),
-                          () => setSelectedMorph(null)
-                      )
-                  )
-              )}
-          </div>
-        ) : (
-          // --- Standard Exercise View (Keep Existing Logic) ---
-          <div className="w-full bg-white rounded-[40px] p-10 shadow-xl border border-slate-100 min-h-[400px] flex flex-col justify-between animate-in fade-in duration-300">
-             {sessionWords[currentIndex] ? (
-               <>
-                 <div>
-                    <div className="flex justify-between items-center mb-10">
-                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
-                            Progress: {currentIndex + 1} / {sessionWords.length}
-                        </span>
-                        {activeTab === 'WORD' && wordMode === 'SEQUENTIAL' && (
-                            <div className="flex gap-1.5">
-                                {steps.map((_, i) => (
-                                    <div key={i} className={`w-10 h-2 rounded-full transition-all duration-500 ${i <= currentStepIdx ? 'bg-indigo-500' : 'bg-slate-100'}`}></div>
-                                ))}
-                            </div>
-                        )}
-                    </div>
-
-                    {activeTab === 'SENTENCE' ? (
-                        <h3 className="text-2xl italic text-slate-600 leading-relaxed text-center font-medium">
-                            {sessionWords[currentIndex].contextSentence}
-                        </h3>
-                    ) : (
-                        <div className="text-center">
-                            {currentStep === 'COPY' && (
-                                <div className="space-y-2">
-                                    <span className="text-[10px] font-black text-indigo-400 uppercase tracking-widest">Visual Copy</span>
-                                    <h3 className="text-6xl font-black text-indigo-900 tracking-tighter">{currentWord.word}</h3>
-                                </div>
-                            )}
-                            {currentStep === 'TRANSLATE' && (
-                                <div className="space-y-2">
-                                    <span className="text-[10px] font-black text-indigo-400 uppercase tracking-widest">Recall Polish</span>
-                                    <h3 className="text-5xl font-black text-slate-800 tracking-tight">{currentWord.definition}</h3>
-                                </div>
-                            )}
-                            {currentStep === 'CLOZE' && (
-                                <div className="space-y-2">
-                                    <span className="text-[10px] font-black text-indigo-400 uppercase tracking-widest">Context Stabilization</span>
-                                    <p className="text-2xl italic text-slate-600 leading-relaxed px-4">
-                                        "{currentWord.contextSentence.replace(new RegExp(`\\b${currentWord.word}\\b`, 'gi'), "____")}"
-                                    </p>
-                                </div>
-                            )}
-                            {currentStep === 'LISTEN' && (
-                                <div className="space-y-4">
-                                    <span className="text-[10px] font-black text-indigo-400 uppercase tracking-widest">Aural Verification</span>
-                                    <button onClick={() => speakText(currentWord.word)} className="w-20 h-20 bg-indigo-50 text-indigo-600 rounded-full hover:bg-indigo-100 transition-all flex items-center justify-center mx-auto shadow-inner text-2xl">
-                                        <i className="fas fa-volume-up"></i>
-                                    </button>
-                                </div>
-                            )}
-                        </div>
-                    )}
-                 </div>
-                 <div className="relative mt-12">
-                    <input autoFocus type="text" value={userInput} onChange={handleInputChange} className="w-full bg-slate-50 border-b-4 focus:border-indigo-500 rounded-2xl py-8 px-4 text-4xl font-black text-center outline-none transition-all text-indigo-900" placeholder="Type pattern..." disabled={isSuccess} />
-                    {isSuccess && <div className="absolute inset-0 flex items-center justify-center bg-white/80 rounded-2xl animate-in fade-in"><i className="fas fa-cookie text-amber-500 text-5xl"></i></div>}
-                 </div>
-               </>
-             ) : (
-               <div className="flex flex-col items-center justify-center h-full text-slate-300 font-bold space-y-4">
-                 <i className="fas fa-box-open text-5xl"></i>
-                 <p>All items digested.</p>
-               </div>
-             )}
-          </div>
+    <div className="w-full py-6 space-y-5" data-studio-practice={mode}>
+      <div
+        className="flex flex-wrap gap-4 items-center text-sm text-slate-500"
+        aria-label={tUi("Studio material tools")}
+      >
+        <button
+          type="button"
+          className="underline underline-offset-4"
+          onClick={newBatch}
+        > {tUi("Surprise me")} </button>
+        <button
+          type="button"
+          className="underline underline-offset-4"
+          aria-expanded={picker}
+          onClick={() => setPicker((v) => !v)}
+        > {tUi("Choose material")} </button>
+        {notice && (
+          <span role="status" className="text-xs">
+            {tUi(notice)}
+          </span>
         )}
       </div>
+      {storageError && <p role="alert">{tUi(storageError)}</p>}
+      {picker && (
+        <section
+          aria-label={tUi("Choose Studio material")}
+          className="border rounded-2xl p-4 space-y-3 bg-white/80"
+        >
+          <div className="flex flex-wrap gap-3">
+            <input
+              aria-label={tUi("Find practice material")}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={tUi("Find a word or sentence")}
+              className="border rounded-xl p-2 flex-1"
+            />
+            <select
+              aria-label={tUi("Material source")}
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+              className="border rounded-xl p-2"
+            >
+              <option value="recent">{tUi("Recent collections")}</option>
+              <option value="learned">{tUi("Learned material")}</option>
+              <option value="errors">{tUi("Past mistakes")}</option>
+            </select>
+          </div>
+          <div className="max-h-72 overflow-auto space-y-2">
+            {pool.map((m) => (
+              <button
+                type="button"
+                className="block text-left w-full p-3 rounded-xl hover:bg-slate-50"
+                key={m.id}
+                onClick={() => switchMaterial(mode, m)}
+              >
+                <strong>{words.find((w) => w.id === m.wordId)?.word}</strong>
+                {mode !== "WORD" && (
+                  <span className="block text-sm text-slate-500">
+                    {m.sentence}
+                  </span>
+                )}
+              </button>
+            ))}
+            {!pool.length && <p>{tUi("No saved material matches this filter.")}</p>}
+          </div>
+        </section>
+      )}
+      {!material ? (
+        <p className="p-8 bg-white border rounded-3xl">
+          {mode === "WORD"
+            ? tUi("Collect a word in Forage first.")
+            : tUi("Add a real sentence to a collection first.")}
+        </p>
+      ) : mode === "RECALL" && prompt ? (
+        <>
+          <SentencePracticeFlow
+            key={material.id + session.practiceId}
+            prompt={prompt}
+            initialStage="rewrite"
+            title={tUi("Rewrite this sentence")}
+            draftScope="studio-rewrite"
+            onProgress={onProgress}
+            onError={(e) => onLearningErrors([e])}
+            onSaveInsight={onSaveInsight}
+            onComplete={(result) => {
+              material.targets.forEach((t, i) =>
+                onRecordReview({
+                  id:
+                    (result.practiceId || session.practiceId) +
+                    ":rewrite:" +
+                    t.wordId,
+                  wordId: t.wordId,
+                  contextId: t.contextId,
+                  contextSentence: material.sentence,
+                  mode: "rewrite",
+                  outcome: "practice",
+                  answer: result.rewrite,
+                  timestamp: Date.now(),
+                  rewriteFeedback: i === 0 ? result.feedback : undefined,
+                }),
+              );
+              if (!material.targets.length)
+                onRecordReview({
+                  id: (result.practiceId || session.practiceId) + ":rewrite",
+                  wordId: "studio-text",
+                  contextSentence: material.sentence,
+                  mode: "rewrite",
+                  outcome: "practice",
+                  answer: result.rewrite,
+                  timestamp: Date.now(),
+                  rewriteFeedback: result.feedback,
+                });
+              if (!save("RECALL", { ...session, completed: true }))
+                throw new Error(tUi("Studio progress could not be saved"));
+              nextCard();
+            }}
+          />
+        </>
+      ) : (
+        <section
+          className={
+            (mode === "WORD" ? "max-w-4xl mx-auto " : "") +
+            "w-full bg-white rounded-[40px] p-6 md:p-10 shadow-xl border border-slate-100 min-h-[400px] space-y-8"
+          }
+          data-studio-card={mode}
+        >
+          <div className="flex flex-wrap gap-4 justify-between items-center">
+            <span className="text-xs text-slate-500">
+              {mode === "WORD" ? tUi("Word") : tUi("Sentence")} {session.index + 1} {tUi("of")}{" "}
+              {session.batch.length}
+            </span>
+            {mode === "WORD" && (
+              <div
+                role="progressbar"
+                aria-label={tUi("Word practice stages")}
+                aria-valuemin={0}
+                aria-valuemax={4}
+                aria-valuenow={session.step + (correct ? 1 : 0)}
+                className="word-stage-battery"
+              >
+                {steps.map((step, i) => (
+                  <span
+                    key={step}
+                    data-stage-lit={
+                      i < session.step || (correct && i === session.step)
+                        ? "true"
+                        : "false"
+                    }
+                    aria-hidden="true"
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+          {mode === "SENTENCE" ? (
+            <>
+              <InlineTyping tone="studio"
+                key={material.id + session.practiceId}
+                practiceId={session.practiceId}
+                text={material.sentence}
+                value={session.input}
+                onChange={(value) => {
+                  if (!session.completed)
+                    save("SENTENCE", { ...session, input: value }, true);
+                }}
+                onComplete={finishSentence}
+                onMistake={(actual, position) =>
+                  onLearningErrors([
+                    {
+                      ...typingError({
+                        target: material.sentence,
+                        targetWord: currentWord?.word || "",
+                        actual,
+                        position,
+                        timestamp: Date.now(),
+                        wordId: material.wordId,
+                        context: material.sentence,
+                        mode: "full-sentence",
+                      }),
+                      practiceId: session.practiceId,
+                      inputCondition: "copy",
+                    },
+                  ])
+                }
+              />
+              {(session.completed || correct) && (
+                <div
+                  className="space-y-4"
+                  aria-label={tUi("Sentence practice result")}
+                >
+                  <p>{tUi("Sentence complete.")}</p>
+                  <div className="flex flex-wrap gap-3">
+                    {material.targets.length === 1 && (
+                      <button
+                        className="candy-button"
+                        onClick={() => {
+                          const w = words.find(
+                            (w) => w.id === material.targets[0].wordId,
+                          );
+                          if (w)
+                            switchMaterial("WORD", {
+                              ...material,
+                              id:
+                                "word:" +
+                                w.id +
+                                ":" +
+                                (material.targets[0].contextId || ""),
+                              wordId: w.id,
+                              contextId: material.targets[0].contextId,
+                            });
+                        }}
+                      > {tUi("Practice this word")} </button>
+                    )}
+                    {material.targets.length > 1 && (
+                      <label className="text-sm"> {tUi("Practice this word")}{" "}
+                        <select
+                          aria-label={tUi("Practice this word")}
+                          value=""
+                          className="border rounded-xl p-2"
+                          onChange={(e) => {
+                            const t = material.targets.find(
+                              (t) => t.wordId === e.target.value,
+                            );
+                            if (t)
+                              switchMaterial("WORD", {
+                                ...material,
+                                id:
+                                  "word:" +
+                                  t.wordId +
+                                  ":" +
+                                  (t.contextId || ""),
+                                wordId: t.wordId,
+                                contextId: t.contextId,
+                              });
+                          }}
+                        >
+                          <option value="" disabled> {tUi("Choose a word")} </option>
+                          {material.targets.map((t) => (
+                            <option key={t.wordId} value={t.wordId}>
+                              {words.find((w) => w.id === t.wordId)?.word}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    )}
+                    <button
+                      className="candy-button"
+                      onClick={() => switchMaterial("RECALL", material)}
+                    > {tUi("Rewrite this sentence")} </button>
+                    <button className="candy-button" onClick={nextCard}> {tUi("Next sentence")} </button>
+                  </div>
+                </div>
+              )}
+            </>
+          ) : currentWord ? (
+            <>
+              <div className="text-center space-y-4" data-word-stage={step}>
+                {step === "COPY" && (
+                  <h3 className="text-6xl font-black text-indigo-900 tracking-tighter">
+                    {currentWord.word}
+                  </h3>
+                )}
+                {step === "LISTEN" && (
+                  <button
+                    type="button"
+                    aria-label={tUi("Play word pronunciation")}
+                    className="candy-button"
+                    onClick={() => speakText(currentWord.word)}
+                  > {tUi("🔊 Play pronunciation")} </button>
+                )}
+                {step === "TRANSLATE" && (
+                  <>
+                    <p className="text-xl leading-relaxed">
+                      {lexical?.senses.map((s) => s.definition).join("; ") ||
+                        currentWord.analysis.englishDefinition ||
+                        tUi("No saved English definition.")}
+                    </p>
+                    <button
+                      type="button"
+                      aria-label={tUi("Reveal Chinese definition")}
+                      onClick={() => setChineseVisible((v) => !v)}
+                    >
+                      <span
+                        style={
+                          chineseVisible
+                            ? undefined
+                            : { filter: "blur(4px)", userSelect: "none" }
+                        }
+                      >
+                        {lexical?.chineseDefinition || currentWord.definition}
+                      </span>
+                    </button>
+                  </>
+                )}
+                {step === "CLOZE" && (
+                  <div className="space-y-4" data-context-card>
+                    <p className="text-2xl leading-relaxed">
+                      {clozeFor(currentWord).text ||
+                        tUi("This word has no saved sentence. Recall its spelling to finish.")}
+                    </p>
+                    {session.completed && material.contextId && clozeFor(currentWord).available && (
+                      <div className="flex flex-wrap gap-3 justify-center">
+                        <button
+                          className="candy-button"
+                          onClick={() =>
+                            switchMaterial(
+                              "SENTENCE",
+                              materialForSource(
+                                words,
+                                material.sentence,
+                                currentWord,
+                              ),
+                            )
+                          }
+                        > {tUi("Type this sentence")} </button>
+                        <button
+                          className="candy-button"
+                          onClick={() =>
+                            switchMaterial(
+                              "RECALL",
+                              materialForSource(
+                                words,
+                                material.sentence,
+                                currentWord,
+                              ),
+                            )
+                          }
+                        > {tUi("Rewrite this sentence")} </button>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+              <input
+                ref={field}
+                aria-label={tUi("Word practice answer")}
+                onKeyDown={e=>{if(e.key==="Enter" && !e.nativeEvent.isComposing && !e.ctrlKey && !e.altKey && !e.metaKey && session.completed){e.preventDefault();nextCard();}}}
+                autoComplete="off"
+                spellCheck={false}
+                value={session.input}
+                onChange={(e) => {
+                  if (!e.nativeEvent.isComposing) changeWord(e.target.value);
+                  else save("WORD", { ...session, input: e.target.value });
+                }}
+                onCompositionEnd={(e) => changeWord(e.currentTarget.value)}
+                placeholder={tUi("Type pattern...")}
+                readOnly={correct}
+                className="w-full bg-slate-50 border-b-4 focus:border-indigo-500 rounded-2xl py-6 px-4 text-3xl font-bold text-center outline-none text-indigo-900"
+              />
+              {session.completed && <button type="button" className="candy-button" aria-label={tUi("Skip Next")} onClick={nextCard}>{tUi("▶ Skip Next · Enter")}</button>}
+            </>
+          ) : (
+            <p> {tUi("This saved word is no longer available. Choose another material.")} </p>
+          )}
+        </section>
+      )}
     </div>
   );
-};
-
-export default Exercise;
+}

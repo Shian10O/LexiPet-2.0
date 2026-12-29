@@ -1,0 +1,12 @@
+{
+  "ok": true,
+  "wordnet_senses_replayed": 206107,
+  "zh_glosses_replayed": 95345,
+  "ipa_values_replayed": 21392,
+  "pos_keys_rebuilt": 189297,
+  "negative_input_cases": 12,
+  "wordnet_rank_order_verified": true,
+  "all_source_hashes_verified": true,
+  "license_files_verified": true,
+  "unknown_no_entry": "zzzz-not-a-known-conlang-999"
+}

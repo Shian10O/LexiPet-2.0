@@ -1,0 +1,60 @@
+.tutorial-app{position:relative;isolation:isolate;min-height:100dvh}
+.tutorial-app .app-sidebar{position:sticky;top:0;align-self:flex-start;min-height:100dvh;z-index:202;box-shadow:inset 0 0 0 9999px #faf8fb20}
+.tutorial-app .app-sidebar nav button{transition:background .35s,color .35s,box-shadow .35s;opacity:.72}
+.tutorial-app .app-sidebar nav button[class*="bg-indigo-50"],.tutorial-app .app-sidebar nav button[class*="bg-emerald-50"]{opacity:1}
+.tutorial-sidebar-pet{height:155px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.tutorial-sidebar-pet>div{height:125px}
+.tutorial-workspace{padding-bottom:280px;min-height:100dvh}
+.tutorial-main-dim{position:fixed;inset:0 0 0 320px;background:#b5aec948;backdrop-filter:blur(1.5px);z-index:200;pointer-events:none}
+.tutorial-spotlight{position:fixed;z-index:204;border:2px solid #b294ce;border-radius:13px;box-shadow:0 0 0 5px #fff9,0 4px 20px #77618d24;pointer-events:none}
+.tutorial-app [data-tutorial-controls]{position:relative;z-index:202}
+.tutorial-app [data-tutorial-reading] button{pointer-events:none}
+.tutorial-app [data-tutorial-reading] button:nth-child(7){pointer-events:auto;background:#ede3f6;text-decoration:underline;text-underline-offset:4px;border-radius:5px}
+.tutorial-bubble{position:fixed;z-index:210;width:min(344px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:visible;padding:17px;border:1px solid #d8c9e6;border-radius:20px;background:linear-gradient(135deg,#fffaf1,#f6effb);color:#4e4358;box-shadow:0 10px 35px #5e46782e}
+.tutorial-bubble:before{content:"";position:absolute;width:13px;height:13px;background:#faf4fb;border:solid #d8c9e6;border-width:1px 0 0 1px;left:var(--tutorial-arrow,30px);top:-7px;transform:translateX(-50%) rotate(45deg)}
+.tutorial-bubble[data-arrow="below"]:before{top:auto;bottom:-7px;transform:translateX(-50%) rotate(225deg)}
+.tutorial-bubble[data-arrow="left"]:before{left:-7px;top:var(--tutorial-arrow,30px);transform:translateY(-50%) rotate(-45deg)}
+.tutorial-bubble[data-arrow="right"]:before{left:auto;right:-7px;top:var(--tutorial-arrow,30px);transform:translateY(-50%) rotate(135deg)}
+.tutorial-next{background:#78568d!important;color:#fff!important;border:1px solid #78568d!important;border-radius:13px;padding:12px 24px;font-weight:750;min-height:48px;box-shadow:0 4px 12px #79578d25;cursor:pointer}
+.tutorial-next:hover{background:#654578!important}.tutorial-next:disabled{opacity:.65}.tutorial-secondary{color:#817489;font-size:12px;padding:6px 0;min-height:32px}
+.tutorial-extension-shot{display:block;max-height:330px;max-width:100%;object-fit:contain;object-position:left;border-radius:16px}
+[data-tutorial-modal]{z-index:203!important;backdrop-filter:none!important;background:#b8aec53b!important}
+[data-tutorial-modal]>div{max-height:calc(100dvh - 280px)!important;min-height:240px}
+[data-tutorial-modal] [data-tutorial-controls]{z-index:auto}
+.tutorial-celebration{position:fixed;inset:0;z-index:220;display:flex;align-items:center;justify-content:center;padding:20px;background:#fff9f3a8;backdrop-filter:blur(2px)}
+.tutorial-celebration-card{position:relative;z-index:2;width:min(520px,100%);text-align:center;padding:32px;border:1px solid #e9dced;border-radius:30px;background:linear-gradient(145deg,#fffaf1ee,#f5eefdee);box-shadow:0 15px 60px #75558b28}
+.tutorial-celebration-card h1{font-size:clamp(38px,5vw,60px);font-weight:800;color:#654578;margin:12px 0}
+.tutorial-celebration-card p{font-size:22px;color:#8a6c99;margin:10px 0 26px}
+.tutorial-happy-pet{position:relative;height:175px;display:flex;justify-content:center;animation:tutorialHop .8s ease-in-out 3}
+.tutorial-heart{position:absolute;left:60%;top:20px;color:#d788a8;font-size:30px;animation:tutorialHeart 2.4s ease-out both}
+.tutorial-explore{font-size:19px;padding:15px 36px;animation:tutorialGlow 1.5s ease-in-out 3}
+.tutorial-confetti{position:fixed;inset:0;overflow:hidden;pointer-events:none}.tutorial-confetti i{position:absolute;top:-25px;width:9px;height:15px;border-radius:2px;animation:tutorialFall 2.7s ease-out both}
+@keyframes tutorialFall{to{translate:15px 100vh;rotate:620deg;opacity:0}}@keyframes tutorialHop{45%{transform:translateY(-22px)}}@keyframes tutorialHeart{0%{opacity:0;transform:translateY(15px)}35%{opacity:1}100%{opacity:0;transform:translateY(-45px)}}@keyframes tutorialGlow{50%{box-shadow:0 0 0 8px #c9a9df30}}
+@media(max-width:767px){.tutorial-app{display:block}.tutorial-app .app-sidebar{position:sticky;top:0;width:100%;min-height:0;padding:8px 12px;gap:6px;background:#fffafcf5!important;z-index:202}.tutorial-app .app-sidebar>div:first-child{display:none}.tutorial-sidebar-pet{position:absolute;right:6px;top:1px;width:52px;height:55px;pointer-events:none}.tutorial-sidebar-pet>div{scale:.32;transform-origin:top center}.tutorial-sidebar-pet p,.tutorial-app .sidebar-tools{display:none}.tutorial-app .app-sidebar nav{display:flex;flex-direction:row;flex-wrap:wrap;padding-right:40px;gap:2px}.tutorial-app .app-sidebar nav p{display:none}.tutorial-app .app-sidebar nav button{padding:6px 8px;font-size:11px;gap:3px;min-height:32px}.tutorial-main-dim{left:0;top:75px}.tutorial-workspace{padding-top:18px}.tutorial-bubble{padding:13px}.tutorial-extension-shot{max-height:230px}.tutorial-app nav[data-ui-studio]{margin-bottom:20px}.tutorial-app nav[data-ui-studio] button{font-size:11px;padding:10px 3px}.tutorial-celebration-card{padding:22px}}
+@media(prefers-reduced-motion:reduce){.tutorial-app *{scroll-behavior:auto!important}.tutorial-confetti{display:none}.tutorial-happy-pet,.tutorial-heart,.tutorial-explore{animation:none}.tutorial-heart{opacity:1}.tutorial-app .app-sidebar nav button{transition:none}}
+/* Keep the real centered modal steady while the prepared answer streams in. */
+[data-tutorial-modal]>div{height:min(660px,calc(100dvh - 280px))}
+
+/* Portal dialogs and tutorial tips share the root stacking order. */
+.tutorial-app{isolation:auto}
+.tutorial-app .app-sidebar{position:sticky!important;top:0}
+.tutorial-main-dim{left:254px}
+.tutorial-app .tutorial-workspace>div{transform:none!important;animation:none!important}
+@media(min-width:768px) and (max-width:1000px){.tutorial-main-dim{left:222px}}
+@media(max-width:767px){.tutorial-main-dim{left:0}.tutorial-app .app-sidebar{width:100%!important;padding:8px 12px!important}}
+/* Scroll the workspace, never the navigation/pet. */
+#root .tutorial-app{height:100dvh;overflow:hidden}
+#root .tutorial-app .tutorial-workspace{height:100dvh;max-height:100dvh;overflow-y:auto;padding-bottom:280px!important}
+#root .tutorial-app .app-sidebar{height:100dvh;max-height:100dvh;overflow-y:auto;flex-shrink:0}
+@media(max-width:767px){
+  #root .tutorial-app{display:flex;flex-direction:row}
+  #root .tutorial-app .app-sidebar{width:88px!important;height:100dvh;max-height:100dvh;min-height:100dvh;padding:8px 5px!important;overflow-y:auto;gap:8px}
+  #root .tutorial-app .tutorial-sidebar-pet{position:relative;right:auto;top:auto;width:76px;height:75px;flex-shrink:0}
+  #root .tutorial-app .tutorial-sidebar-pet>div{scale:.45}
+  #root .tutorial-app .app-sidebar nav{flex-direction:column;flex-wrap:nowrap;padding:0;gap:6px}
+  #root .tutorial-app .app-sidebar nav button{flex-direction:column;justify-content:center;gap:2px;padding:7px 2px;font-size:10px;line-height:1.3;min-height:48px}
+  #root .tutorial-app .sidebar-tools{display:block}
+  #root .tutorial-app .tutorial-workspace{height:100dvh;max-height:100dvh;min-width:0;width:calc(100% - 88px);padding:18px 12px 280px!important}
+  .tutorial-main-dim{left:88px;top:0}
+  .tutorial-bubble{width:min(344px,calc(100vw - 112px))}
+}

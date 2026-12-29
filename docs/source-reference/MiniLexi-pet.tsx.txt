@@ -1,0 +1,35 @@
+import React, { useSyncExternalStore } from "react";
+import { createRoot } from "react-dom/client";
+import SoftPet from "../../components/SoftPet";
+import {
+  companionInteractions,
+  companionSignal,
+} from "../../services/companionInteraction";
+import { installSoftPetStyles } from "../../services/softPetAssets";
+import petStyles from "../../styles/soft-pet.css?raw";
+installSoftPetStyles(petStyles);
+function MiniPet() {
+  const view = useSyncExternalStore(
+    companionInteractions.subscribe,
+    companionInteractions.getSnapshot,
+  );
+  return (
+    <SoftPet
+      view={view}
+      bond={0}
+      name="Mini Lexi"
+      onPat={() => companionSignal({ type: "pat" })}
+    />
+  );
+}
+createRoot(document.getElementById("mini-pet")!).render(<MiniPet />);
+companionInteractions.subscribe(() => {
+  const line = document.getElementById("pet-line");
+  if (line)
+    line.textContent =
+      companionInteractions.getSnapshot().bubble?.text ||
+      "Right here with you.";
+});
+companionSignal({ type: "hover" });
+const clock = setInterval(() => companionInteractions.tick(), 1000);
+window.addEventListener("pagehide", () => clearInterval(clock), { once: true });

@@ -1,0 +1,56 @@
+LexiPet Community — browser and generated artifact notices
+
+The normal build copies this directory to dist-demo/third-party-licenses/.
+The copyright notices and original license texts in this directory apply to
+their respective upstream portions only; the LexiPet application/asset license
+does not impose restrictions on independently licensed upstream materials.
+
+Actual browser JavaScript, verified from resolved build modules:
+  React 19.3.0      React-19.3.0-LICENSE.txt
+  React DOM 19.3.0  ReactDOM-19.3.0-LICENSE.txt
+  Scheduler 0.28.0  Scheduler-0.28.0-LICENSE.txt
+  Zod 4.6.6        Zod-4.6.6-LICENSE.txt
+  ts-fsrs 5.4.2    ts-fsrs-5.4.2-LICENSE.txt
+
+Generated runtime/helper portions:
+  Vite 6.4.6 module-preload and bundled CommonJS helper:
+      Vite-6.4.6-LICENSE.md (entire original notice, includes the
+      @rollup/plugin-commonjs upstream group; the exact vendored plugin
+      version is not inferred from its manifest version range).
+  esbuild 0.25.0 generated helpers:
+      esbuild-0.25.0-LICENSE.md
+  Rollup 4.63.6:
+      Rollup-4.63.6-LICENSE.md (conservative attribution for the actual
+      bundler's generated scaffolding; no separate Rollup module identified
+      in the client bundle).
+
+Generated CSS:
+  Tailwind CSS 3.4.19:
+      TailwindCSS-3.4.19-LICENSE.txt
+      TailwindCSS-3.4.19-Preflight-LICENSE.txt
+      The separate Preflight license retains the original modern-normalize /
+      normalize contributors, as supplied with the same installed package.
+
+The generated local Node service packages external dependencies and has
+Zod as the only non-Node external runtime import in the inspected artifact.
+No installed node_modules tree, Node distribution or pnpm runtime is bundled
+by the source release. If another form of runtime bundle or dependency tree
+is distributed later, inspect the actual contents and include the additional
+required upstream notices.
+
+Data, fonts and icons copied into the browser artifact:
+  ../WORDNET-LICENSE.txt
+  ../CC-BY-SA-4.0.txt
+  ../LEXICAL-DATA-LICENSES.txt
+  LEXICAL-ATTRIBUTION-AND-QA.md
+  lexical-data-manifest.json
+  ../fonts/nunitosans-OFL.txt
+  ../fonts/SourceSans3-3.052R-upstream-LICENSE.md
+  ../fonts/SourceSans3-3.052R-PROVENANCE.json
+  ../vendor/fontawesome-6.4.0/LICENSE.txt
+  ../vendor/fontawesome-6.4.0/PROVENANCE.json
+
+The lexical attribution and manifest reproduce the source-data provenance
+records without alteration. CC BY-SA applies to the relevant adapted data,
+not to unrelated LexiPet code. The standalone downloadable browser extension
+contains a separate THIRD_PARTY_NOTICES.txt inside its own ZIP.

@@ -1,0 +1,1116 @@
+/* Approved visual review 03. Presentation only; original learning handlers and stores remain unchanged. */
+@font-face {
+  font-family: LexiUI;
+  src: url("/fonts/nunito-500.ttf");
+  font-weight: 400 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: LexiUI;
+  src: url("/fonts/nunito-700.ttf");
+  font-weight: 650 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: LexiReading;
+  src: url("/fonts/source-400.ttf");
+  font-weight: 400 500;
+  font-display: swap;
+}
+:root {
+  --ui-ink: #364154;
+  --ui-muted: #657184;
+  --ui-line: #e5e7f0;
+  --ui-forage: linear-gradient(135deg, #eee9fc, #fbeaf3);
+  --ui-feeding: linear-gradient(135deg, #fff0d6, #fce5df);
+  --ui-digestion: linear-gradient(135deg, #e0f4ec, #e7f3fb);
+  --ui-companion: linear-gradient(135deg, #e6efff, #eeeafd);
+  --ui-page: var(--ui-forage);
+  --ui-border: #ded6ef;
+}
+#root > [data-ui-scene="Feeding"] {
+  --ui-page: var(--ui-feeding);
+  --ui-border: #eedacb;
+}
+#root > [data-ui-scene="Digestion"] {
+  --ui-page: var(--ui-digestion);
+  --ui-border: #cfe7e2;
+}
+#root > [data-ui-scene="Companion Time"] {
+  --ui-page: var(--ui-companion);
+  --ui-border: #d5dff3;
+}
+#root > [data-ui-scene="Studio"] {
+  --ui-page: linear-gradient(135deg, #edf1fc, #f9ebf2);
+  --ui-border: #dfe3ee;
+}
+body {
+  background: #fcfcff !important;
+  color: var(--ui-ink);
+}
+#root > div {
+  background:
+    radial-gradient(ellipse at 94% 1%, #fff4ee88, transparent 30%),
+    radial-gradient(ellipse at 52% 92%, #f2edfd55, transparent 45%), #fcfcff !important;
+  min-height: 100dvh !important;
+}
+#root main {
+  font-family: LexiUI, "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+  padding: 30px 40px 70px !important;
+  color: var(--ui-ink);
+}
+#root .app-sidebar {
+  font-family: LexiUI, "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+  background: linear-gradient(175deg, #fffefe, #f9faff 58%, #fffaf7) !important;
+  width: 254px;
+  flex-shrink: 0;
+  padding: 24px 20px !important;
+  border-color: #e8e8f2 !important;
+  gap: 22px !important;
+}
+#root main h1,
+#root main h2,
+#root main h3,
+#root main h4 {
+  color: #364154 !important;
+  letter-spacing: -0.35px;
+  font-weight: 700;
+}
+#root .app-sidebar h1 {
+  color: #414456 !important;
+}
+#root main [class*="text-indigo-"]:not([data-heat-letter]),
+#root .app-sidebar [class*="text-indigo-"] {
+  color: #59677f !important;
+}
+#root main .text-slate-400,
+#root main .text-slate-500 {
+  color: #6a7587 !important;
+}
+#root main .bg-white {
+  background: #ffffffd9 !important;
+}
+#root main .bg-slate-50 {
+  background: #f8f9fd !important;
+}
+#root main .bg-indigo-50:not([data-heat-letter]),
+#root main .bg-indigo-100:not([data-heat-letter]) {
+  background: #eef0fb !important;
+  color: #465571 !important;
+}
+#root main button.bg-indigo-600,
+#root main button.bg-indigo-700,
+#root .app-sidebar [class*="bg-indigo-600"] {
+  background: var(--ui-page) !important;
+  color: #39455c !important;
+  border: 1px solid var(--ui-border);
+  box-shadow: 0 4px 12px #7e8ca110 !important;
+}
+#root main button:not([data-key]):hover {
+  filter: brightness(0.985);
+}
+#root main button:focus-visible,
+#root main a:focus-visible,
+#root main textarea:focus-visible {
+  outline: 2px solid #7084ac;
+  outline-offset: 3px;
+}
+#root main button,
+#root main a {
+  transition:
+    background 0.15s,
+    box-shadow 0.15s,
+    filter 0.15s;
+}
+#root main .rounded-3xl {
+  border-radius: 23px !important;
+}
+#root main .shadow-lg,
+#root main .shadow-xl {
+  box-shadow: 0 9px 30px #8b8fa30b !important;
+}
+#root main [class*="border-indigo-"],
+#root .app-sidebar [class*="border-indigo-"] {
+  border-color: #e0e3f0 !important;
+}
+#root .app-sidebar > div:first-child > div {
+  background: linear-gradient(135deg, #e8e5fb, #fbe8ef) !important;
+  box-shadow: none !important;
+  color: #6b6c88 !important;
+}
+#root .app-sidebar > section,
+#root .app-sidebar > div.rounded-2xl {
+  background: linear-gradient(145deg, #fcf9ff, #f7fbff) !important;
+  padding: 18px 14px !important;
+  border-color: #e3e4f1 !important;
+  box-shadow: none !important;
+}
+#root .app-sidebar nav button {
+  border: 1px solid transparent;
+  border-radius: 14px;
+  min-height: 47px;
+  color: #5c667a !important;
+}
+#root .app-sidebar nav button:nth-of-type(1) {
+  --nav-candy: var(--ui-forage);
+}
+#root .app-sidebar nav button:nth-of-type(2) {
+  --nav-candy: var(--ui-feeding);
+}
+#root .app-sidebar nav button:nth-of-type(3) {
+  --nav-candy: var(--ui-digestion);
+}
+#root .app-sidebar nav button:nth-of-type(4) {
+  --nav-candy: var(--ui-companion);
+}
+#root .app-sidebar nav button[class*="bg-indigo-50"] {
+  background: var(--nav-candy) !important;
+  border-color: #e4e5ef;
+  color: #38465e !important;
+  font-weight: 700;
+}
+#root .app-sidebar nav button:hover {
+  background: var(--nav-candy, #f5f4fa) !important;
+}
+#root main [data-ui-role="Forage workspace"] {
+  max-width: 1080px;
+}
+#root main nav[data-ui-role="Forage pages"] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  background: transparent !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  margin-bottom: 32px;
+}
+#root main nav[data-ui-role="Forage pages"] button {
+  min-height: 76px;
+  padding: 22px 24px !important;
+  border-radius: 20px !important;
+  background: #fff !important;
+  border: 1px solid #e4e5ef !important;
+  box-shadow: 0 4px 16px #8894aa07 !important;
+  font-size: 16px !important;
+  text-align: left;
+  color: #596477 !important;
+  position: relative;
+}
+#root main nav[data-ui-role="Forage pages"] button[aria-pressed="true"] {
+  background: var(--ui-forage) !important;
+  border-color: #dcd3ed !important;
+  color: #3f455b !important;
+  box-shadow: 0 7px 22px #c2add21a !important;
+}
+#root main nav[data-ui-role="Forage pages"] button[aria-pressed="true"]:after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+  border-radius: 50%;
+  position: absolute;
+  right: 24px;
+  color: #a8a1be;
+  font-size: 9px;
+  top: 31px;
+}
+#root main [data-ui-role="Forage workspace"] header h1 {
+  font-size: 27px;
+  line-height: 1.4;
+  max-width: 30ch;
+}
+#root main [data-ui-role="Forage workspace"] header > p {
+  max-width: 66ch;
+  line-height: 1.8;
+  color: #6e788a !important;
+  font-size: 13px;
+}
+#root main [data-ui-role="Forage workspace"] header > div {
+  gap: 14px !important;
+}
+#root main [data-ui-role="Forage workspace"] header > div > button,
+#root main [data-ui-role="Forage workspace"] header > div > div {
+  padding: 16px !important;
+  border-radius: 17px !important;
+  background: #ffffffbd !important;
+}
+#root main textarea {
+  font-family: LexiReading, "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+  font-size: 20px !important;
+  line-height: 1.7 !important;
+  color: #3d4c63 !important;
+  border-color: #dfe5ee !important;
+  background: #fafaff !important;
+  border-radius: 16px !important;
+}
+#root main [data-lookup-region] {
+  font-family: LexiReading, "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", sans-serif !important;
+  font-size: 23px !important;
+  line-height: 1.85 !important;
+  max-width: 66ch;
+  color: #41516a !important;
+}
+#root main [data-sentence-flow] {
+  background: linear-gradient(125deg, #fffdfa, #fff 60%, #fbfaff) !important;
+  padding: 28px 30px !important;
+  border-color: #e6e7f0 !important;
+  box-shadow: 0 8px 35px #9186a008;
+}
+#root main [data-sentence-flow] [data-ui-role="Choose keyword anchors"],
+#root main [data-review-round] p {
+  font-family: LexiReading, "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+}
+#root main [data-review-round] {
+  background: linear-gradient(135deg, #f7f9ff, #fff 55%, #fcf7fe) !important;
+  border: 1px solid #e1e7f3 !important;
+  border-radius: 24px !important;
+  padding: 30px 32px !important;
+}
+#root main [data-review-round] p {
+  font-size: 24px;
+  line-height: 1.85;
+}
+#root main nav[data-ui-role="Companion sections"] {
+  border-bottom: 1px solid #e1e6f1;
+  padding: 0 0 14px;
+  gap: 12px;
+}
+#root main nav[data-ui-role="Companion sections"] button {
+  min-width: 140px;
+  border-radius: 14px;
+  padding: 14px 24px;
+  background: #fff !important;
+  border: 1px solid #e0e5ef !important;
+  color: #51617c !important;
+}
+#root main nav[data-ui-role="Companion sections"] button[aria-pressed="true"] {
+  background: var(--ui-companion) !important;
+  color: #36475f !important;
+}
+#root main [data-ui-role="Review modes"] button {
+  padding: 10px 15px !important;
+  border-radius: 12px;
+  border: 1px solid #e5e8f1;
+  background: #f8faff !important;
+  font-size: 12px;
+}
+#root main [data-ui-role="Review modes"] button[aria-pressed="true"] {
+  background: linear-gradient(135deg, #eaf0fd, #f4edfb) !important;
+}
+#root main .candy-card {
+  background: linear-gradient(145deg, #fffffff0, #f9fbffdd) !important;
+  border-color: #e1e6f0 !important;
+  border-radius: 21px;
+  padding: 24px;
+  box-shadow: 0 7px 30px #7b8ca208;
+}
+#root main .candy-button {
+  background: linear-gradient(135deg, #edf2ff, #f6edf9) !important;
+  color: #45546c !important;
+  border-color: #dfe5f1 !important;
+}
+#root main .candy-preset {
+  color: #45516a !important;
+  border-radius: 15px;
+  padding: 14px !important;
+}
+#root main .candy-roots {
+  background: linear-gradient(135deg, #ede9feaa, #fce7f388) !important;
+}
+#root main .candy-context {
+  background: linear-gradient(135deg, #dbeafeaa, #e0e7ff88) !important;
+}
+#root main .candy-usage {
+  background: linear-gradient(135deg, #d1fae5aa, #e0f2fe88) !important;
+}
+#root main .candy-background {
+  background: linear-gradient(135deg, #fef3c7aa, #ffe4e688) !important;
+}
+#root main .remix-entry {
+  border-color: #dfe5f0 !important;
+  border-radius: 17px !important;
+  background: #fff !important;
+}
+#root main .remix-modes button[aria-pressed="true"] {
+  background: linear-gradient(135deg, #e4ecff, #eee8fa) !important;
+  color: #405271 !important;
+}
+#root main [data-remix-card] {
+  border-left: 3px solid #dfe7f8 !important;
+}
+/* Existing keyboard is outside main: no keyboard selector, layout, or key style is overridden. */
+@media (min-width: 768px) {
+  #root main {
+    max-height: 100dvh;
+  }
+  #root .app-sidebar {
+    max-height: 100dvh;
+    overflow-y: auto;
+  }
+}
+@media (max-width: 1000px) {
+  #root main {
+    padding: 26px 24px 65px !important;
+  }
+  #root .app-sidebar {
+    width: 222px;
+    padding: 22px 15px !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #root main *,
+  #root .app-sidebar * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+#root .app-sidebar nav button i {
+  display: inline-grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  background: var(--nav-candy, #f2f1f8);
+  border-radius: 9px;
+  font-size: 12px;
+}
+
+/* Review 03: complete surface palette. Exact utility tokens exclude hover variants. */
+:root {
+  --ui-solid: #ecdfed;
+  --ui-soft: #faf3f8;
+  --ui-ring: #b798ac;
+}
+#root > [data-ui-scene="Feeding"] {
+  --ui-solid: #f3decd;
+  --ui-soft: #fff8f0;
+  --ui-ring: #b99372;
+}
+#root > [data-ui-scene="Digestion"] {
+  --ui-solid: #d7ebe5;
+  --ui-soft: #f2faf7;
+  --ui-ring: #7ca59a;
+}
+#root > [data-ui-scene="Companion Time"] {
+  --ui-solid: #dce5f5;
+  --ui-soft: #f3f6fd;
+  --ui-ring: #8b9fbd;
+}
+#root
+  > [data-ui-scene="Studio"]:has(
+    nav[data-ui-role="Studio sections"][data-ui-studio="WORD"]
+  ) {
+  --ui-page: linear-gradient(130deg, #f9e6ed, #f5eafa);
+  --ui-solid: #f0dce6;
+  --ui-soft: #fcf4f7;
+  --ui-border: #ead4df;
+  --ui-ring: #b98da2;
+}
+#root
+  > [data-ui-scene="Studio"]:has(
+    nav[data-ui-role="Studio sections"][data-ui-studio="SENTENCE"]
+  ) {
+  --ui-page: linear-gradient(130deg, #e1f2e8, #e6f4ee);
+  --ui-solid: #d8ecdf;
+  --ui-soft: #f2faf5;
+  --ui-border: #cde5d7;
+  --ui-ring: #7da58d;
+}
+#root
+  > [data-ui-scene="Studio"]:has(
+    nav[data-ui-role="Studio sections"][data-ui-studio="RECALL"]
+  ) {
+  --ui-page: linear-gradient(130deg, #fff0d9, #fce6df);
+  --ui-solid: #f4e2ca;
+  --ui-soft: #fff8ef;
+  --ui-border: #eaddc8;
+  --ui-ring: #b89571;
+}
+#root
+  > [data-ui-scene="Studio"]:has(
+    nav[data-ui-role="Studio sections"][data-ui-studio="CLINIC"]
+  ) {
+  --ui-page: linear-gradient(130deg, #eee8fb, #f4eafa);
+  --ui-solid: #e7dff3;
+  --ui-soft: #f8f5fd;
+  --ui-border: #e1d8ee;
+  --ui-ring: #a391ba;
+}
+#root
+  main
+  :is(
+    .bg-indigo-500,
+    .bg-indigo-600,
+    .bg-indigo-700,
+    .bg-indigo-800,
+    .bg-indigo-900
+  ):not([data-heat-letter]),
+#root
+  [role="dialog"]
+  :is(
+    .bg-indigo-500,
+    .bg-indigo-600,
+    .bg-indigo-700,
+    .bg-indigo-800,
+    .bg-indigo-900
+  ) {
+  background: var(--ui-page) !important;
+  color: var(--ui-ink) !important;
+  border-color: var(--ui-border) !important;
+  box-shadow: none !important;
+}
+#root main .bg-indigo-400:not([data-heat-letter]) {
+  background: var(--ui-solid) !important;
+}
+#root main :is(.bg-indigo-50, .bg-indigo-100):not([data-heat-letter]) {
+  background: var(--ui-soft) !important;
+}
+#root
+  main
+  :is(.text-purple-600, .text-purple-700, .text-indigo-700, .text-indigo-900) {
+  color: #526078 !important;
+}
+#root main :is(button, a, input, textarea, select):focus-visible,
+#root [role="dialog"] :is(button, a, input, textarea):focus-visible {
+  outline: 2px solid var(--ui-ring);
+  outline-offset: 3px;
+}
+#root main :is(input, textarea, select),
+#root [role="dialog"] :is(input, textarea, select) {
+  accent-color: var(--ui-ring);
+  border-color: #dde3ed;
+  caret-color: #536984;
+}
+#root main button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+#root main button:disabled {
+  opacity: 0.55;
+}
+#root main :is(h1, h2, h3) {
+  text-wrap: balance;
+}
+#root main :is(.border-slate-100, .border-slate-200) {
+  border-color: #e7e9f1;
+}
+#root main :is(.rounded-3xl, .rounded-2xl) {
+  box-shadow: 0 5px 22px #7b8ca205;
+}
+#root main [class~="max-w-5xl"],
+#root main [data-ui-role="Learning Library"] {
+  max-width: 1080px;
+}
+#root main [data-ui-role="Learning Library"] > header {
+  margin-bottom: 22px;
+}
+#root main [data-sentence-flow] {
+  background: linear-gradient(
+    130deg,
+    var(--ui-soft),
+    #fff 52%,
+    #fffdfb
+  ) !important;
+}
+#root main [data-ui-role="Review modes"] {
+  gap: 10px;
+}
+/* Studio: four separate identities, still the same four original controls. */
+#root main nav[data-ui-role="Studio sections"] {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  margin-bottom: 28px;
+  max-width: 1080px;
+}
+#root main nav[data-ui-role="Studio sections"] button:nth-child(1) {
+  --part-bg: linear-gradient(130deg, #f9e6ed, #f5eafa);
+  --part-border: #ead4df;
+  --part-tint: #b98da2;
+}
+#root main nav[data-ui-role="Studio sections"] button:nth-child(2) {
+  --part-bg: linear-gradient(130deg, #e1f2e8, #e6f4ee);
+  --part-border: #cde5d7;
+  --part-tint: #7da58d;
+}
+#root main nav[data-ui-role="Studio sections"] button:nth-child(3) {
+  --part-bg: linear-gradient(130deg, #fff0d9, #fce6df);
+  --part-border: #eaddc8;
+  --part-tint: #b89571;
+}
+#root main nav[data-ui-role="Studio sections"] button:nth-child(4) {
+  --part-bg: linear-gradient(130deg, #eee8fb, #f4eafa);
+  --part-border: #e1d8ee;
+  --part-tint: #a391ba;
+}
+#root main nav[data-ui-role="Studio sections"] button {
+  position: relative;
+  min-height: 70px;
+  padding: 17px 10px 21px !important;
+  border-radius: 18px !important;
+  background: var(--part-bg) !important;
+  border: 1px solid transparent !important;
+  box-shadow: none !important;
+  color: #586177 !important;
+  font-size: 14px;
+  transition:
+    box-shadow 0.18s,
+    transform 0.18s,
+    border-color 0.18s;
+}
+#root main nav[data-ui-role="Studio sections"] button[aria-pressed="true"] {
+  color: #364154 !important;
+  border-color: var(--part-tint) !important;
+  box-shadow: 0 5px 16px #8491a00d !important;
+  font-weight: 800;
+}
+#root main nav[data-ui-role="Studio sections"] button[aria-pressed="true"]:after {
+  content: "";
+  position: absolute;
+  bottom: 10px;
+  left: calc(50% - 9px);
+  width: 18px;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--part-tint);
+}
+#root main nav[data-ui-role="Studio sections"] button:hover {
+  border-color: var(--part-border) !important;
+  transform: translateY(-1px);
+}
+#root main nav[data-ui-role="Digestion pages"] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+  border: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  margin-bottom: 25px;
+}
+#root main nav[data-ui-role="Digestion pages"] button {
+  min-height: 64px;
+  background: #fff !important;
+  border: 1px solid #e2ebe8;
+  border-radius: 17px;
+  color: #596e6b !important;
+}
+#root main nav[data-ui-role="Digestion pages"] button[aria-pressed="true"] {
+  background: var(--ui-digestion) !important;
+  border-color: #aecac1;
+  font-weight: 800;
+}
+#root main [data-digestion-practice] {
+  max-width: 900px;
+}
+#root main [data-digestion-practice] h3 {
+  font-size: 24px;
+}
+#root main [data-ui-role="My Patterns"] {
+  padding: 26px 28px;
+  background: linear-gradient(130deg, #f4faf7, #fff 65%) !important;
+}
+#root main [data-ui-role="My Patterns"] > div > div {
+  border-left: 3px solid #d1e7de;
+  border-radius: 4px 13px 13px 4px;
+  padding: 18px;
+  margin-top: 12px;
+}
+/* Heatmap frequency encodings and keyboard colors are intentionally untouched. */
+#root main [data-ui-role="Letter error heatmap"] {
+  box-shadow: none;
+  border-color: #e4eeea;
+  background: #f6faf8 !important;
+}
+#root main [data-ui-role="Clinic source actions"] {
+  gap: 12px;
+}
+#root main [data-ui-role="Clinic source actions"] button {
+  min-height: 46px;
+  border: 1px solid var(--ui-border);
+  border-radius: 13px;
+}
+#root main [data-ui-role="Clinic source actions"] > [class~="bg-emerald-600"] {
+  background: var(--ui-page) !important;
+  color: #45516a !important;
+}
+#root main [data-ui-role="Clinic sentence boundaries"] {
+  border-color: var(--ui-border);
+  background: var(--ui-soft) !important;
+}
+/* Dialogs participate too: actual Insight, imports, settings, source management. */
+#root [role="dialog"] {
+  font-family: LexiUI, "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+  color: var(--ui-ink);
+}
+#root [role="dialog"] > div {
+  border-radius: 24px !important;
+  border-color: #e6e8f1 !important;
+  box-shadow: 0 18px 60px #6f7b9125 !important;
+  background: #fffefef5 !important;
+}
+#root [role="dialog"] :is(h1, h2, h3, h4) {
+  color: var(--ui-ink) !important;
+  letter-spacing: -0.3px;
+}
+#root [role="dialog"] [class*="text-indigo-"] {
+  color: #5b6881 !important;
+}
+#root [role="dialog"] :is(.bg-indigo-50, .bg-indigo-100) {
+  background: var(--ui-soft) !important;
+}
+#root [role="dialog"] textarea {
+  font-family: LexiReading, "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+  line-height: 1.7;
+  background: #fafbfe !important;
+  border-radius: 13px;
+}
+#root [role="dialog"] .candy-card {
+  background: linear-gradient(135deg, #fffdfef5, #f6f9fff0) !important;
+  border: 1px solid #e4e7f1;
+  border-radius: 19px;
+  padding: 22px;
+  box-shadow: none !important;
+}
+#root [role="dialog"] .candy-button {
+  background: var(--ui-page) !important;
+  color: #45546c !important;
+  border-color: var(--ui-border) !important;
+}
+#root [role="dialog"] .candy-preset {
+  color: #45516a !important;
+  border-radius: 14px;
+  padding: 14px !important;
+}
+#root [role="dialog"] .candy-roots {
+  background: linear-gradient(135deg, #ede9feaa, #fce7f388) !important;
+}
+#root [role="dialog"] .candy-context {
+  background: linear-gradient(135deg, #dbeafeaa, #e0e7ff88) !important;
+}
+#root [role="dialog"] .candy-usage {
+  background: linear-gradient(135deg, #d1fae5aa, #e0f2fe88) !important;
+}
+#root [role="dialog"] .candy-background {
+  background: linear-gradient(135deg, #fef3c7aa, #ffe4e688) !important;
+}
+/* A companion nook, rather than another dashboard card. Same Pat / real need. */
+#root .app-sidebar {
+  position: relative;
+  isolation: isolate;
+}
+#root .companion-anchor.companion-anchor > [data-ui-role="Pet state"] {
+  position: relative;
+  background: transparent !important;
+  border: 0 !important;
+  border-bottom: 1px solid #ebeaf2 !important;
+  border-radius: 0 !important;
+  padding: 54px 8px 15px !important;
+  margin-bottom: 0;
+  box-shadow: none !important;
+}
+#root [data-ui-role="Pet state"] > div:first-child {
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+#root [data-companion-surface="anchor"] {
+  position: relative;
+  justify-content: center;
+  min-width: 150px;
+  min-height: 58px;
+  color: #576077 !important;
+  z-index: 1;
+  cursor: pointer;
+  transition:
+    transform 0.22s,
+    filter 0.22s;
+}
+#root [data-companion-surface="anchor"]:before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -12px 5px -8px;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse,
+    #f5e7f8 0%,
+    #eef3fc99 48%,
+    transparent 72%
+  );
+  pointer-events: none;
+}
+#root [data-companion-surface="anchor"]:hover {
+  transform: translateY(-2px);
+  filter: drop-shadow(0 4px 7px #c2bfd04a);
+}
+#root [data-companion-surface="anchor"]:active {
+  transform: scale(0.97);
+}
+#root [data-companion-surface="anchor"]:focus-visible {
+  outline: 2px solid #ac9dbd;
+  outline-offset: 4px;
+}
+#root [data-ui-role="Pet state"] h3 {
+  font-size: 15px;
+}
+#root [data-ui-role="Pet state"] > div:last-child {
+  margin-top: 17px !important;
+}
+#root [data-ui-role="Pet state"] [class~="uppercase"] {
+  text-transform: none !important;
+  letter-spacing: 0.1px !important;
+  font-weight: 600;
+  font-size: 11px !important;
+}
+#root .companion-anchor > [data-companion-need-cue] {
+  position: static !important;
+  background: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: 0 6px !important;
+  box-shadow: none !important;
+  min-height: 24px;
+  margin-top: 7px;
+  text-align: center;
+  z-index: 2;
+}
+#root [data-companion-need-cue] > span[aria-hidden] {
+  display: none;
+}
+#root [data-companion-need-cue] > p {
+  position: absolute !important;
+  top: 10px;
+  left: -5px;
+  right: -5px;
+  margin: 0;
+  padding: 9px 12px;
+  border: 1px solid #e6dfef;
+  border-radius: 15px 15px 15px 5px;
+  background: linear-gradient(125deg, #fffafdee, #f5f7ffed);
+  box-shadow: 0 5px 15px #9d8eae0c;
+  color: #657087;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(4px);
+  transition:
+    opacity 0.18s,
+    transform 0.18s;
+}
+#root [data-companion-need-cue] > p:after {
+  content: "";
+  position: absolute;
+  bottom: -5px;
+  left: 48%;
+  width: 8px;
+  height: 8px;
+  background: #faf8fe;
+  border-right: 1px solid #e6dfef;
+  border-bottom: 1px solid #e6dfef;
+  transform: rotate(45deg);
+}
+#root [data-companion-need-cue][data-companion-bubble="true"] > p,
+#root
+  .companion-anchor:has([data-ui-role="Pet state"]:hover)
+  [data-companion-need-cue]
+  > p,
+#root
+  .companion-anchor:has([data-ui-role="Pet state"]:focus-within)
+  [data-companion-need-cue]
+  > p,
+#root [data-companion-need-cue]:hover > p,
+#root [data-companion-need-cue]:focus-within > p,
+#root [data-companion-need-cue]:has([data-reminder-window]) > p {
+  opacity: 1;
+  transform: translateY(0);
+}
+#root
+  > [data-ui-typing="true"]
+  [data-companion-need-cue]:not([data-companion-bubble="true"]):not(
+    :focus-within
+  ):not(:has([data-reminder-window]))
+  > p {
+  opacity: 0;
+  transform: translateY(4px);
+}
+#root [data-companion-need-cue] > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 !important;
+  padding: 4px 2px !important;
+  background: none !important;
+  border: 0 !important;
+  color: #68748b !important;
+  font-size: 11px;
+  line-height: 1.5;
+  border-radius: 5px;
+  box-shadow: none !important;
+}
+#root [data-companion-need-cue] > button:after {
+  content: "↗";
+  font-size: 11px;
+  color: #9e9daf;
+}
+#root [data-companion-need-cue] > button:hover {
+  color: #404e68 !important;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#root [data-companion-need-cue] [data-reminder-window] {
+  background: #f8f5fc;
+  border: 1px solid #e7e1f0;
+  border-radius: 13px;
+  padding: 12px;
+  text-align: left;
+  font-size: 11px;
+  color: #68748b;
+}
+#root .app-sidebar nav[data-ui-role="Main navigation"] {
+  margin-top: 0;
+}
+@media (max-width: 1000px) and (min-width: 768px) {
+  #root [data-companion-need-cue] > p {
+    left: -6px;
+    right: -6px;
+    font-size: 11px;
+    padding: 8px;
+  }
+  #root main nav[data-ui-role="Studio sections"] {
+    gap: 8px;
+  }
+  #root main nav[data-ui-role="Studio sections"] button {
+    font-size: 12px;
+  }
+}
+@media (max-width: 767px) {
+  #root main nav[data-ui-role="Studio sections"] {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  #root main nav[data-ui-role="Studio sections"] button {
+    min-height: 64px;
+  }
+  #root main nav[data-ui-role="Digestion pages"] {
+    gap: 10px;
+  }
+  #root main nav[data-ui-role="Digestion pages"] button {
+    font-size: 13px;
+  }
+  #root .companion-anchor.companion-anchor > [data-ui-role="Pet state"] {
+    padding-top: 53px !important;
+  }
+  #root [data-companion-need-cue] > p {
+    max-width: 300px;
+    left: 50%;
+    right: auto;
+    width: calc(100% - 30px);
+    margin-left: 0;
+    translate: -50% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #root .app-sidebar *,
+  #root main *,
+  #root [role="dialog"] * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  #root [data-companion-surface="anchor"]:hover,
+  #root main button:hover,
+  #root main button:active {
+    transform: none !important;
+  }
+}
+
+/* Refinements after real-page inspection. */
+#root main .candy-button {
+  background: var(--ui-page) !important;
+  border-color: var(--ui-border) !important;
+}
+#root main [data-ui-role="Learning Library"] nav button[aria-pressed="false"] {
+  background: #fff !important;
+  color: #69758b !important;
+  border-color: #e4e8f1 !important;
+}
+#root main [data-ui-role="Learning Library"] nav button[aria-pressed="true"] {
+  background: var(--ui-page) !important;
+  border-color: #a8b6d0 !important;
+  box-shadow: 0 3px 12px #8998af0d !important;
+  font-weight: 700;
+}
+#root .app-sidebar nav[data-ui-role="Main navigation"] button {
+  font-size: 14px;
+  gap: 10px;
+  padding-left: 12px !important;
+  padding-right: 12px !important;
+  text-align: left;
+}
+#root .app-sidebar nav[data-ui-role="Main navigation"] button:nth-of-type(5) {
+  --nav-candy: linear-gradient(
+    120deg,
+    #faeaf1,
+    #fff2df 34%,
+    #e8f2fa 68%,
+    #f2ebfa
+  );
+}
+#root .app-sidebar nav[data-ui-role="Main navigation"] button.bg-emerald-50 {
+  background: var(--ui-digestion) !important;
+  color: #39595b !important;
+  border-color: #d9e8e3;
+  font-weight: 700;
+}
+#root [data-companion-need-cue] > button {
+  min-height: 32px;
+}
+@keyframes review-page-enter {
+  from {
+    opacity: 0.4;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #root main > section,
+  #root main > div {
+    animation: review-page-enter 0.2s ease-out both;
+  }
+}
+
+/* Companion follows the same top-level page-card hierarchy as Forage. */
+#root .companion-anchor {
+  position: relative;
+}
+#root main nav[data-ui-role="Companion sections"] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  background: transparent !important;
+  padding: 0 !important;
+  border: 0 !important;
+  margin: 0 0 32px !important;
+}
+#root main nav[data-ui-role="Companion sections"] button {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  min-height: 76px;
+  padding: 22px 24px !important;
+  text-align: left;
+  border-radius: 20px !important;
+  background: #fff !important;
+  border: 1px solid #e4e5ef !important;
+  box-shadow: 0 4px 16px #8894aa07 !important;
+  font-size: 16px !important;
+  color: #596477 !important;
+}
+#root main nav[data-ui-role="Companion sections"] button[aria-pressed="true"] {
+  background: var(--ui-companion) !important;
+  border-color: #cdd8ed !important;
+  color: #3f4b64 !important;
+  box-shadow: 0 7px 22px #a3b4d01a !important;
+}
+#root
+  main
+  nav[data-ui-role="Companion sections"]
+  button[aria-pressed="true"]:after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+  border-radius: 50%;
+  position: absolute;
+  right: 24px;
+  top: 31px;
+  color: #9babc6;
+  font-size: 9px;
+}
+@media (max-width: 767px) {
+  #root main nav[data-ui-role="Companion sections"] {
+    gap: 10px;
+  }
+  #root main nav[data-ui-role="Companion sections"] button {
+    min-height: 64px;
+    font-size: 13px !important;
+    padding: 18px 13px !important;
+  }
+  #root
+    main
+    nav[data-ui-role="Companion sections"]
+    button[aria-pressed="true"]:after {
+    right: 12px;
+    top: 25px;
+  }
+}
+
+/* Approved narrow-screen spacing, without the preview-only toolbar. */
+@media (max-width: 767px) {
+  #root .app-sidebar {
+    width: 100%;
+    padding: 18px !important;
+  }
+  #root main {
+    padding: 24px 16px 65px !important;
+  }
+  #root main nav[data-ui-role="Forage pages"] {
+    gap: 10px;
+  }
+  #root main nav[data-ui-role="Forage pages"] button {
+    font-size: 12px !important;
+    padding: 18px 13px !important;
+    min-height: 64px;
+  }
+  #root main nav[data-ui-role="Forage pages"] button[aria-pressed="true"]:after {
+    right: 12px;
+    top: 25px;
+  }
+  #root main [data-sentence-flow],
+  #root main [data-review-round] {
+    padding: 22px 18px !important;
+  }
+}
+
+/* Authorized Studio typing/rewrite accents. */
+#root main:has(nav[data-ui-studio="SENTENCE"]) :is(input,textarea,button):focus-visible {outline-color:#83a591!important;--tw-ring-color:#cde6d7;}
+#root main:has(nav[data-ui-studio="RECALL"]) :is(input,textarea,button):focus-visible {outline-color:#bb9979!important;--tw-ring-color:#f4dfc9;}
+
+/* 5.3 local practice controls: keep the existing candy palette and available width. */
+
+#root main nav[data-ui-role="Studio sections"] {max-width:none;width:100%;}
+#root main [data-studio-practice] [data-studio-card="SENTENCE"] {max-width:none;}
+
+/* Review-only tabs share Companion's blue/lilac gradient, with quiet light/normal/deeper depths. */
+#root main .expression-workspace {
+  --expression-light:linear-gradient(135deg,#f2f6ff,#f5f2fe);
+  --expression-normal:var(--ui-companion);
+  --expression-deeper:linear-gradient(135deg,#dee7fd,#e6e0f9);
+  --expression-tone:#f3f4fe;
+  --expression-fill:var(--expression-light);
+}
+#root main .expression-workspace[data-active-mode="replace"] {--expression-tone:#eaeefd;--expression-fill:var(--expression-normal);}
+#root main .expression-workspace[data-active-mode="rewrite"] {--expression-tone:#e2e4fb;--expression-fill:var(--expression-deeper);}
+#root main .expression-tabs {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;align-items:stretch;}
+#root main .expression-tabs button {position:relative;border:1px solid #e1e7f2;border-radius:13px 13px 0 0;padding:13px 8px;min-width:0;font-size:14px;color:#63718b;box-shadow:none;}
+#root main .expression-tabs [data-expression-mode="explain"] {background:var(--expression-light);}
+#root main .expression-tabs [data-expression-mode="replace"] {background:var(--expression-normal);}
+#root main .expression-tabs [data-expression-mode="rewrite"] {background:var(--expression-deeper);}
+#root main .expression-tabs button[aria-pressed="true"] {z-index:1;border-bottom-color:var(--expression-tone);color:#455873;font-weight:600;}
+#root main .expression-tabs button[aria-pressed="true"]:after {content:"";position:absolute;bottom:-3px;left:0;right:0;height:4px;background:var(--expression-fill);}
+#root main .expression-tabs button:focus-visible {outline-offset:-4px;}
+#root main .expression-editor {border:1px solid #dce3ef;border-radius:0 0 16px 16px;background:var(--expression-fill);overflow:hidden;}
+#root main .expression-editor textarea {display:block;width:100%;min-height:112px;padding:16px;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none;outline-offset:-4px;resize:vertical;}
+#root main .expression-shared-note {padding:20px 16px;min-height:112px;color:#63718b;font-size:13px;}
+#root main .word-stage-battery {display:flex;gap:5px;padding:5px;border:1px solid #e5dce5;border-radius:10px;background:#fcf8fc;}
+#root main .word-stage-battery span {display:block;width:20px;height:11px;border-radius:4px;background:#eee8f0;transition:background 180ms ease;}
+#root main .word-stage-battery [data-stage-lit="true"] {background:linear-gradient(120deg,#e8bccc,#d8c5e8);}
+@media(prefers-reduced-motion:reduce){#root main .word-stage-battery span {transition:none;}}

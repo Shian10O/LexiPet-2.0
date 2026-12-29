@@ -1,0 +1,55 @@
+{
+  "checkedAt": "2026-11-02",
+  "notes": "Reviewed public-demo supplement. Original spellings and existing IDs are preserved; no automatic AI requests.",
+  "entries": [
+    {
+      "language": "en",
+      "word": "incentivize",
+      "lemma": "incentivize",
+      "senses": [
+        {
+          "pos": "verb",
+          "definition": "To provide incentives for; to encourage."
+        }
+      ],
+      "ipa": "/ɪnˈsɛntɪvaɪz/",
+      "chineseDefinition": "v. 通过激励促使；提供奖励以鼓励",
+      "sources": [
+        {
+          "name": "Wiktionary · reviewed local supplement (Chinese translated by LexiPet)",
+          "url": "https://en.wiktionary.org/w/index.php?title=incentivize&oldid=90576688",
+          "license": "CC BY-SA 4.0"
+        }
+      ],
+      "origins": [],
+      "originStatus": "not-available"
+    },
+    {
+      "language": "en",
+      "word": "incentivise",
+      "lemma": "incentivise",
+      "senses": [
+        {
+          "pos": "verb",
+          "definition": "To provide incentives for; to encourage."
+        }
+      ],
+      "ipa": "/ɪnˈsɛntɪvaɪz/",
+      "chineseDefinition": "v. 通过激励促使；提供奖励以鼓励",
+      "sources": [
+        {
+          "name": "Wiktionary · reviewed local supplement (Chinese translated by LexiPet)",
+          "url": "https://en.wiktionary.org/w/index.php?title=incentivize&oldid=90576688",
+          "license": "CC BY-SA 4.0"
+        },
+        {
+          "name": "Wiktionary · British spelling",
+          "url": "https://en.wiktionary.org/wiki/incentivise#English",
+          "license": "CC BY-SA 4.0"
+        }
+      ],
+      "origins": [],
+      "originStatus": "not-available"
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+LexiPet Community alternate lexical data notices. Legacy ECDICT data is not included or accessed in this candidate. Its historical license remains in the private baseline archive.
+
+2. public/lexical-index.json and lexical-index.meta.json
+English Wiktionary contributors; structured extraction by Tatu Ylonen and
+Wiktextract, provided through Kaikki: https://kaikki.org/dictionary/English/
+Source and contributor history for each retained origin are reachable through
+its source.url (https://en.wiktionary.org/wiki/WORD#English; use View history).
+Original licensing: https://en.wiktionary.org/wiki/Wiktionary:Copyrights
+Kaikki licensing: https://kaikki.org/dictionary/#Copyright_and_license
+This adapted compact data is offered under Creative Commons
+Attribution-ShareAlike 4.0 International:
+https://creativecommons.org/licenses/by-sa/4.0/
+Legal code: https://creativecommons.org/licenses/by-sa/4.0/legalcode.en
+Upstream also offers GFDL; this distribution chooses CC BY-SA 4.0.
+
+Changes: selected 584 English entries, discarded non-English/obsolete senses,
+kept bounded English glosses, pronunciation, sourced etymology and explicit
+English formation-template expansions, and limited related forms. The JSONL
+preprocessor is scripts/buildLexicalIndex.mts; metadata records import time.
+These adaptations are data transformations, not AI-generated lexical facts.
+Redistributed/adapted data must retain attribution, link to the license,
+identify changes and satisfy ShareAlike. This notice applies to lexical data,
+not automatically to unrelated LexiPet application code. No endorsement by
+Wiktionary, Wikimedia, Kaikki, Wiktextract or their contributors is implied.
+
+3. WordNet notice for any upstream English glosses derived from WordNet
+(The original raw WordNet archive is not bundled; the new transformed WordNet dataset is included as described below.)
+https://wordnet.princeton.edu/license-and-commercial-use
+WordNet Release 3.0
+This software and database is being provided to you, the LICENSEE, by Princeton
+University under the following license. By obtaining, using and/or copying
+this software and database, you agree that you have read, understood, and will
+comply with these terms and conditions:
+Permission to use, copy, modify and distribute this software and database and
+its documentation for any purpose and without fee or royalty is hereby
+granted, provided that you agree to comply with the following copyright notice
+and statements, including the disclaimer, and that the same appear on ALL
+copies of the software, database and documentation, including modifications
+that you make for internal use or for distribution.
+WordNet 3.0 Copyright 2006 by Princeton University. All rights reserved.
+THIS SOFTWARE AND DATABASE IS PROVIDED "AS IS" AND PRINCETON UNIVERSITY MAKES
+NO REPRESENTATIONS OR WARRANTIES, EXPRESS OR IMPLIED. BY WAY OF EXAMPLE, BUT
+NOT LIMITATION, PRINCETON UNIVERSITY MAKES NO REPRESENTATIONS OR WARRANTIES OF
+MERCHANTABILITY OR FITNESS FOR ANY PARTICULAR PURPOSE OR THAT THE USE OF THE
+LICENSED SOFTWARE, DATABASE OR DOCUMENTATION WILL NOT INFRINGE ANY THIRD PARTY
+PATENTS, COPYRIGHTS, TRADEMARKS OR OTHER RIGHTS. The name of Princeton
+University or Princeton may not be used in advertising or publicity pertaining
+to distribution of the software and/or database. Title to copyright in this
+software, database and any associated documentation shall at all times remain
+with Princeton University and LICENSEE agrees to preserve same.
+
+The new wordnet-en.json and community-pos.json retain Princeton WordNet 3.0 terms and the included WORDNET-LICENSE.txt; POS index also includes CC BY-SA 4.0 source data as documented. New wiktionary-zh.json and the existing two dictionary-supplement.json entries are CC BY-SA 4.0; see the complete CC-BY-SA-4.0.txt and docs/licensed-dictionary/ATTRIBUTION-AND-QA.md, manifest.json for origins, changes, and verifiable per-source record positions. Original adapted 584-entry English lexical-index remains separately CC BY-SA 4.0. No private application license overrides these data rights.

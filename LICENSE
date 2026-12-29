@@ -1,0 +1,28 @@
+LexiPet Community Code License
+Community release 1.0 — 2026-12-30
+Licensor: the LexiPet project, maintained by Shian10O, solely to the extent of rights it holds in the original Covered Code.
+Effective for the Community release issued on 2026-12-30; prior valid grants are unchanged.
+
+1. Scope
+This license covers the original software source code expressly released under these terms, and only rights the licensor is entitled to grant ("Covered Code"). It does not cover reserved artwork or branding described in ASSET-LICENSE, third-party components, independently licensed materials, or a user's own learning content. Code that embodies reserved visual artwork is subject to ASSET-LICENSE for that expressive material. THIRD-PARTY.md and the original notices identify separate licenses. Those licenses and previously granted rights remain unchanged.
+
+2. Personal use
+The licensor permits individuals, without a license fee, to read, copy, install, build, run, back up and modify Covered Code for their own noncommercial learning, experimentation and hobby use. Personal noncommercial use means use on one's own behalf, not as part of a business, professional service, employer's operations, paid work, fundraising, or an organization's program. Institutional or organizational use is not automatically permitted merely because an organization is educational, nonprofit or does not charge users. Ordinary personal learning is not commercial simply because it may improve one's future skills.
+
+3. Noncommercial source sharing
+Individuals may publish and share Covered Code, including personal modifications, in source-only noncommercial forks. They must retain existing copyright and license notices; identify material changes and the original project; keep the Covered Code and changes based on it subject to these terms; and remove or replace reserved brand and visual materials (including their implementations in mixed source files) before distributing a derivative source release. They may add independently created or appropriately licensed replacement materials under their own terms. They must not suggest endorsement or official status. Recipients receive the same permission directly from the licensor for its Covered Code, not through a sublicense. Independent works and third-party materials retain their own licenses.
+
+Outside the platform permissions in section 5, this license does not authorize republication of the full original community bundle, compiled applications, extension ZIPs, mirrors containing reserved materials, public hosted instances, or other packaged distributions, even if offered without charge. Share the original project link instead. You may build and keep those packages for your own permitted personal use.
+
+4. Commercial and other reserved uses
+Separate prior written permission from the relevant rights holder is required for commercial use of Covered Code or its modifications, including use in business operations or paid services; selling, licensing, commercial distribution or embedding; advertising-supported or subscription services; and offering hosted access for a commercial purpose (even if access is free). Offering a free public hosted instance also requires separate written permission under section 3. Using third-party materials under their own licenses, lawful independent creation, and activities that do not require a license from the licensor are not restricted by these terms. No additional patent, trademark or other intellectual-property license is implied.
+
+5. Public repository platform rights
+These terms do not restrict activities independently permitted by the applicable hosting-platform agreement. In particular, the public GitHub repository may be viewed and copied by GitHub's built-in fork functionality under the GitHub Terms of Service, including incidental copies of materials within such a fork. This exception is only the platform's own grant and is not permission for commercial exploitation, separate extraction, off-platform redistribution of the full package, or other acts beyond that grant. No technical prevention of copying is promised.
+
+6. Compliance and limits
+Permission under this license ends for a recipient who breaches its conditions; continued exercise of the covered rights requires renewed written permission, except where applicable law provides otherwise. This does not terminate valid third-party or platform rights, or rights of other recipients who comply. Other rights are reserved, including the right to offer separate licenses. Non-waivable legal rights and exceptions are preserved.
+
+To the extent allowed by applicable law, the licensor provides Covered Code without promises of performance, suitability, security, or noninfringement and disclaims liability for losses arising from its use. Nothing here limits liability or remedies that the law does not permit a party to exclude.
+
+Commercial or special permissions: GitHub: https://github.com/Shian10O/LexiPet-2.0/issues (contact the LexiPet maintainer for written permission).

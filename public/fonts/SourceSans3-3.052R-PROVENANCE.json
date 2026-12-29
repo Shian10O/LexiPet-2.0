@@ -1,0 +1,16 @@
+{
+  "project": "Adobe Source Sans",
+  "release": "3.052R",
+  "file": "TTF/SourceSans3-Regular.ttf",
+  "url": "https://raw.githubusercontent.com/adobe-fonts/source-sans/3.052R/TTF/SourceSans3-Regular.ttf",
+  "original_license_url": "https://raw.githubusercontent.com/adobe-fonts/source-sans/3.052R/LICENSE.md",
+  "license": "OFL-1.1",
+  "bytes": 431196,
+  "sha256": "4644c81b86ec9caaa76b634889968ed3c4f4f52f054855933acc7c2b21e53b0f",
+  "git_blob_sha1": "c5dd0b88cc8ff4edd7ebdcefee0290df15529657",
+  "license_bytes": 4579,
+  "license_sha256": "89ad2c4f66dd29127527493e729c31e731f111cf10faf5774c3db9275ed0c22c",
+  "changes": "none; upstream original static regular TTF renamed to existing local path only",
+  "font_family": "Source Sans 3",
+  "weight": 400
+}

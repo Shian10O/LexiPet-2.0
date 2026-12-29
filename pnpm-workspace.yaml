@@ -1,0 +1,8 @@
+allowBuilds:
+  '@google/genai': false
+  esbuild: true
+  protobufjs: false
+
+overrides:
+  'postcss-selector-parser@<6.1.6': '6.1.6'
+  'semver@<6.3.2': '6.3.2'

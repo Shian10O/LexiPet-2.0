@@ -1,0 +1,26 @@
+LexiPet Community Reserved Visual and Brand Materials
+Community release 1.0 — 2026-12-30
+Rights holder and licensor: the LexiPet project, maintained by Shian10O, solely to the extent of rights it holds.
+Applies to the Community release dated 2026-12-30 and its asset schedule below.
+
+1. Reserved materials
+This license covers only original visual and brand materials specifically identified in the final schedule below to the extent the licensor has the right to license them: the Classic Lexi character design and its illustrations, visual-specific rigs and animation expression, original decorations and graphical identity, the LexiPet name and logo as branding, and other approved project-owned artwork. No assertion of registered trademark status or ownership of third-party or unverified material is made. Generic, independently created designs, unprotected ideas, and separately licensed materials are not covered merely because they appear alongside these items.
+
+2. Limited permission
+You may keep and display the approved included materials as part of the community application for your own free, noncommercial personal learning. You may make necessary local copies and backups for that use and show ordinary noncommercial screenshots or recordings of your own learning in which the original artwork remains incidental to the application experience. This does not grant separate rights to the artwork, commercial promotion uses, or the user's collected third-party content. You may refer to the project truthfully by name without suggesting endorsement.
+
+3. Separate distribution and exploitation
+Except for platform rights, independent legal rights and any separately applicable licenses, this grant does not permit extracting or distributing reserved materials by themselves, asset packs, isolated character exports, imitation branding, reusing the reserved visual expression in a different application or a distributed derivative, or commercial use. To distribute a modified code-only release under LICENSE, remove the reserved artwork and branding and substitute your own or properly licensed visuals, apart from truthful attribution and required notices. Private local code customizations may continue showing the unmodified included visuals as part of the community application for the permitted purpose. Any other licensing of reserved materials, including commercial embedding, hosting, redistribution or merchandising, requires prior written permission.
+
+4. Platform copies and statutory rights
+The public GitHub repository's built-in viewing and forking rights survive under the platform's applicable terms, including the incidental presence of included visuals in platform copies. This clause supplies no right to commercial use, standalone extraction, or further redistribution outside that grant. These terms do not limit applicable statutory exceptions, prior valid permissions or separately licensed third-party assets; no technical barrier to copying is promised.
+
+5. Schedule — Community release, 2026-12-30
+This schedule identifies included original LexiPet visual expression, not a claim that every line or file is owned by LexiPet:
+- Classic character shape, facial art and visual-specific motion: components/SoftPet.tsx, components/SoftPetHands.tsx, components/pet-visual/*; services/softPet*.ts, services/petPhysicalVisual.ts; styles/soft-pet*.css and styles/pet-life-*.css; portions of other assemblies only where they embody verified reserved artwork.
+- Included extension identity / character visuals: community-extension-base/companion-icon.png, community-extension-base/pet.js and corresponding generated extension copies, as included in the prior publicly released Classic implementation; the general extension logic is governed by LICENSE or its own applicable licenses.
+- Original brand graphics, project-specific tutorial illustration public/tutorial/community-connection.svg, and approved documentation screenshots: docs/images/feeding-rewrite.png, docs/images/forage-extension.png, and docs/images/saved-collections.png, only as to original LexiPet artwork or branding within those images.
+- Third-party fonts, icons, dictionary data and components are expressly excluded; see THIRD-PARTY.md.
+- Private and newer mascot designs, premium/new zodiac skins, private source art and animation materials that are not part of the final approved public inventory are not granted or included in the public release.
+
+For mixed code/art files, the reserved expression is the Classic character shape and silhouette, facial features, visual-specific rigs, decorations and project branding; generic interaction, layout, data processing and behavior logic remains Covered Code. To share a modified code-only release, replace that visual expression and the listed visual exports, including generated copies and the corresponding source in docs/source-reference/MiniLexi-pet.tsx.txt. No rights to private or unverified materials are granted. Commercial or other permissions: GitHub: https://github.com/Shian10O/LexiPet-2.0/issues (contact the LexiPet maintainer for written permission).

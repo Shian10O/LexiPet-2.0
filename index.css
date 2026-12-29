@@ -1,0 +1,30 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Candidate palette sampled from the existing Personal Google preset CSS. Keyboard is intentionally unscoped. */
+:root {
+ --candy-roots:linear-gradient(135deg,#ede9feaa,#fce7f388);
+ --candy-context:linear-gradient(135deg,#dbeafeaa,#e0e7ff88);
+ --candy-usage:linear-gradient(135deg,#d1fae5aa,#e0f2fe88);
+ --candy-background:linear-gradient(135deg,#fef3c7aa,#ffe4e688);
+ --candy-border:#e3e8f1aa;
+}
+.candy-card{border:1px solid var(--candy-border);border-radius:1.25rem;background:linear-gradient(145deg,#fafaffee,#f5f9ffee);padding:1rem;backdrop-filter:blur(12px)}
+.candy-preset{border:1px solid #ffffffcc;border-radius:.85rem;padding:.8rem;text-align:left;font-size:.85rem;font-weight:600;color:#334155;transition:filter .15s}
+.candy-preset:hover{filter:brightness(.98)}
+.candy-roots{background:var(--candy-roots)}.candy-context{background:var(--candy-context)}.candy-usage{background:var(--candy-usage)}.candy-background{background:var(--candy-background)}
+.candy-button{border:1px solid var(--candy-border);border-radius:.8rem;background:var(--candy-usage);padding:.65rem 1rem;font-weight:600;color:#334155}
+.remix-entry{border:1px solid var(--candy-border);border-radius:1rem;overflow:hidden;background:#ffffffb8}
+.remix-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--candy-border)}
+.remix-modes button{padding:.7rem .4rem;color:#64748b;border-right:1px solid var(--candy-border)}
+.remix-modes button:last-child{border-right:0}.remix-modes button[aria-pressed=true]{background:var(--candy-context);color:#26324a}
+.remix-entry textarea{display:block;width:100%;min-height:7rem;resize:vertical;padding:1rem;background:transparent;outline:none}
+.remix-entry:focus-within{box-shadow:0 0 0 2px #dbeafe}
+@media(prefers-reduced-motion:reduce){.candy-preset{transition:none}.companion-idle{animation:none!important}}
+.companion-idle{display:inline-block;transform-origin:center bottom;animation:companion-life 18s ease-in-out infinite}
+@keyframes companion-life{0%,70%,100%{transform:scale(1)}25%,60%{transform:scale(1.015)}72%,73%{transform:scaleY(.8)}85%{transform:rotate(-3deg) scaleX(1.04)}90%{transform:rotate(2deg)}}
+
+
+/* Font fallback only: preserve accepted sizing, weights, spacing and palette. */
+html[lang="zh-CN"] body { font-family: LexiUI, "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", sans-serif; }

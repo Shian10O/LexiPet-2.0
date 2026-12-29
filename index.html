@@ -4,10 +4,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LexiPet - Forage & Feed</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <title>LexiPet · Community</title>
+
+    <link rel="stylesheet" href="/vendor/fontawesome-6.4.0/css/all.min.css">
+    
     <style>
         body {
             font-family: 'Quicksand', sans-serif;
@@ -42,17 +42,16 @@
         @keyframes blink {
             50% { border-color: transparent; }
         }
+        .companion-soft { animation: companion-soft .45s ease-out; }
+        .companion-celebrate { animation: companion-celebrate .7s ease-out; }
+        @keyframes companion-soft { 50% { transform: scale(1.05); } }
+        @keyframes companion-celebrate { 30%, 65% { transform: translateY(-5px); } }
+        @media (prefers-reduced-motion: reduce) {
+            .companion-soft, .companion-celebrate, .pet-bounce { animation: none !important; }
+            [data-typing-aid] { transition: none !important; }
+        }
     </style>
-<script type="importmap">
-{
-  "imports": {
-    "react/": "https://esm.sh/react@^19.2.4/",
-    "react": "https://esm.sh/react@^19.2.4",
-    "react-dom/": "https://esm.sh/react-dom@^19.2.4/",
-    "@google/genai": "https://esm.sh/@google/genai@^1.39.0"
-  }
-}
-</script>
+
 <link rel="stylesheet" href="/index.css">
 </head>
 <body class="overflow-x-hidden">

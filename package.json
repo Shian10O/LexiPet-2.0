@@ -1,22 +1,37 @@
 {
-  "name": "demo1.0-lexipet-(词灵)",
+  "name": "lexipet-community-preview",
   "private": true,
-  "version": "0.0.0",
+  "version": "4.0.0",
   "type": "module",
+  "packageManager": "pnpm@11.19.0",
+  "engines": {
+    "node": ">=24 <25"
+  },
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview"
+    "build": "node scripts/buildCommunity.mjs",
+    "start": "node runtime/community.mjs",
+    "test": "node --import tsx tests/community-qa.ts && node --import tsx tests/expanded-qa.ts && pnpm run test:learning",
+    "check": "tsc --noEmit",
+    "test:browser": "node --import tsx qa/community-browser.mjs",
+    "test:learning": "node --import tsx --test tests/clinicContract.test.ts tests/collectionBrowsing.test.ts tests/contextRemoval.test.ts tests/digestionTasks.test.ts tests/expression53.test.ts tests/learningCompletion.test.ts tests/lightRemix.test.ts tests/petState.test.ts tests/relationshipGrowth.test.ts tests/remixPractice.test.ts tests/storageSync.test.ts tests/studioPractice.test.ts",
+    "test:dictionary": "node --import tsx tests/licensed-dictionary-qa.ts"
   },
   "dependencies": {
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
-    "@google/genai": "^1.39.0"
+    "ts-fsrs": "5.4.2",
+    "zod": "4.6.6"
   },
   "devDependencies": {
+    "@playwright/test": "^1.55.0",
     "@types/node": "^22.14.0",
     "@vitejs/plugin-react": "^5.0.0",
+    "autoprefixer": "^10.4.21",
+    "postcss": "^8.5.0",
+    "prettier": "^3.6.2",
+    "tailwindcss": "^3.4.17",
+    "tsx": "^4.20.0",
     "typescript": "~5.8.2",
-    "vite": "^6.2.0"
+    "vite": "6.4.6"
   }
 }

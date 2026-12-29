@@ -1,77 +1,79 @@
 # LexiPet · 词灵
 
-**Turn words you find into language you can use — one bite at a time.**
+[English](README.md) · [简体中文](README.zh-CN.md)
 
-![The public v2.0 Feeding interface: sentence typing, a companion pet, and a visual keyboard](assets/feeding-v2.png)
+**Ever saved a word you understood perfectly, only to go blank when you actually wanted to use it?**
 
-## What is LexiPet?
+That kept happening to me. I'd collect words, but without the sentences where I found them, I couldn't quite make them my own.
 
-Looking up a word is easy. Coming back to practise it is harder — and vocabulary notebooks can quietly gather dust.
+So I built LexiPet: a little language buddy to help me keep words in context, try saying things my own way, and get a bit better together.
 
-LexiPet turns passages you actually read into material for active practice. Collect a word with its original sentence, type the sentence, and explore new ways to express its meaning. A little pet gives the process a playful metaphor: forage for language, feed it through practice, and digest the difficult parts.
+**[Try LexiPet in your browser ↗](https://lexipet-public-demo.onrender.com/)** · [Run the community edition locally](#run-locally)
 
-## How public v2.0 works
+![Feeding: making a saved English sentence your own, with Classic Lexi](docs/images/feeding-rewrite.png)
 
-**Paste a passage → click a word → Forage Word → Feeding → practise again**
+*Screenshots from the local Classic community edition, using sample English text.*
 
-1. Open **Forager** and paste something you want to read.
-2. Click a word for a quick definition and pronunciation; choose **Forage Word** to keep it with its sentence.
-3. Visit **Feeding & Digestion** and type the original sentence. Letters change colour as you go.
-4. Revisit practised words in **Exercise Room** and **Archive**, or try longer writing in **Writing Clinic**.
+## From a word you've read to something you can say
 
-Your words, passages, and pet state are saved in this browser. Public v2.0 does not provide accounts or cloud sync.
+- **Forage** — When a word catches your eye while reading, keep it with the sentence where you found it.
+- **Feeding** — Recall the word, type it out, then try expressing the same idea in your own words.
+- **Digestion** — Come back to the words that still don't quite stick.
 
-## Main features
+Classic Lexi keeps you company along the way. The local dictionary includes English definitions, with Chinese meanings and pronunciation where available. Even when a word isn't in the dictionary, you can still keep its sentence and practise. [Dictionary credits](THIRD-PARTY.md).
 
-| Place | What you can do in v2.0 |
-| --- | --- |
-| **Forager** | Read pasted text, look up words, hear pronunciation, and save words with their original sentences. |
-| **Feeding / Digestion** | Type collected sentences; see a typing-error heatmap and explore AI-generated root/affix practice. |
-| **Exercise Room** | Practise reviewed words through copying, recall, context and listening; practise sentences and troublesome letter patterns. |
-| **Archive** | Reopen practised words and saved passages, including longer passage-typing practice. |
-| **Writing Clinic** | Use an optional AI-assisted workflow to deconstruct, rephrase, reconstruct and apply longer writing. |
+<details>
+<summary>See how a word goes from your reading to Lexi's collection</summary>
 
-AI-generated definitions, morphology and writing feedback can be imperfect; treat them as assistance rather than authoritative references.
+![Forage extension: a dictionary lookup for gather, Chinese meanings revealed, and the original reading context saved](docs/images/forage-extension.png)
 
-## A look inside
+![Saved collections: a saved word and its original sentence are ready for Feeding](docs/images/saved-collections.png)
 
-![The public v2.0 Forager with a word collected from a sample passage](assets/forage-v2.png)
+</details>
 
-These screenshots show the actual public v2.0 interface with sample material. They are not mockups of the newer version.
+## I'm still building it
 
-## Try v2.0 locally
+I first shared LexiPet 2.0 here on GitHub. This little project has kept growing alongside my own learning. This repository is the local Classic community edition; the official website is maintained separately.
 
-This public version runs as a local web app. You need Node.js/npm and your own [Gemini API key](https://ai.google.dev/gemini-api/docs/api-key) for its AI-backed lookup and writing functions.
+Want to try more of LexiPet and see how it works? Start with the **[official website ↗](https://lexipet-public-demo.onrender.com/)**. That's where to explore the public experience and find new public versions as they roll out.
 
-```sh
-npm install
+I'll also share bits of the development journey on Xiaohongshu (小红书). Search for **十元Shian**.
+
+If something feels confusing or you've got an idea for a better way to practise, I'd love to hear it. [Open an issue](https://github.com/Shian10O/LexiPet-2.0/issues).
+
+## Run locally
+
+The community edition is the Classic browser app with its companion extension, not the separate desktop pet. Core practice is free for personal learning. It runs on your own computer, with no LexiPet account or cloud sync.
+
+<details>
+<summary>Local installation, browser extension and optional AI</summary>
+
+The project targets Node.js 24.x and pnpm 11.19.0. Tested on Windows with Node.js 24.24.0 using an offline package cache.
+
+From the community source folder:
+
+```bash
+pnpm install --frozen-lockfile
+pnpm run build
+pnpm start
 ```
 
-Create a `.env.local` file in the project folder:
+Open **[http://127.0.0.1:4240](http://127.0.0.1:4240)**.
 
-```dotenv
-GEMINI_API_KEY=your_own_key_here
-```
+For the browser extension:
 
-Then start the app:
+1. In **Forage → Browser Extension**, download and extract the ZIP.
+2. In Chrome, open `chrome://extensions`, enable Developer mode, and choose **Load unpacked**. Select the extracted folder containing `manifest.json`.
+3. Refresh LexiPet and click **Connect extension**. You can also paste text directly into Forage.
 
-```sh
-npm run dev
-```
+**Optional AI:** In **Settings → AI API Key**, choose OpenAI or Zhipu and enter your own model ID and API key once. The paired extension uses the same local connection. Keys are session-only unless secure storage is available. AI actions send selected input to your provider; its fees and limits may apply.
 
-Open **http://localhost:3000**. Keep `.env.local` private. In v2.0, Vite embeds the key into browser code: use this setup for your own local testing, and do not publish a build containing your key. The existing AI integration uses Gemini preview models, so availability depends on your provider access.
+Your learning stays in this browser. Export a Learning Backup in Settings before clearing site data or changing devices.
 
-## Public version notice
-
-**This repository contains the public v2.0 version of LexiPet.**  
-**LexiPet is still actively evolving.**
-
-Current development and testing explore browser-based word capture through an extension, spaced review and memory support, deeper rewrite practice, and richer companion interaction. Those capabilities are not all part of this public v2.0 snapshot.
-
-## Follow the project
-
-For now, development updates are shared on [小红书 / Xiaohongshu](https://www.xiaohongshu.com/user/profile/5fd37e64000000000100a52b). Future website, public app and community links will be added here when they are available.
+</details>
 
 ## License
 
-No `LICENSE` file is currently included in this repository. The author has not yet specified code reuse permissions.
+LexiPet is source-available, not open source. Personal noncommercial use and self-modification are free. Noncommercial source-only forks may be shared with notices intact and replacement branding and artwork. Commercial use or other package redistribution needs written permission; GitHub’s normal platform rights remain unchanged.
+
+See [code license](LICENSE), [visuals and brand](ASSET-LICENSE), and [third-party notices](THIRD-PARTY.md). Third-party licenses are unaffected.

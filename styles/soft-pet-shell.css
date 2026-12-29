@@ -1,0 +1,22 @@
+/* Pet anchor only. Approved navigation, main content, keyboard and state bars retain their styles. */
+#root [data-soft-pet][data-companion-surface="anchor"] {
+  width: 238px;
+  height: 211px;
+  min-height: 211px;
+  display: block;
+  flex-shrink: 0;
+  overflow: visible;
+  transform: none !important;
+  filter: none !important;
+}
+#root [data-soft-pet][data-companion-surface="anchor"]::before {
+  display: none;
+}
+#root
+  .companion-anchor:has([data-soft-pet])
+  > [data-companion-need-cue]:not([data-companion-bubble]):not(:hover):not(
+    :focus-within
+  ):not(:has([data-reminder-window]))
+  > p {
+  opacity: 0;
+}

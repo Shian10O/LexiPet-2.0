@@ -1,0 +1,189 @@
+/* Only the authorized sidebar, need bubbles and typing-aid frame. */
+#root .app-sidebar {
+  max-height: none;
+  overflow: visible;
+}
+@media (min-width: 768px) {
+  #root .app-sidebar {
+    align-self: stretch;
+    min-height: 100dvh;
+    gap: 14px !important;
+    padding-top: 18px !important;
+    padding-bottom: 18px !important;
+  }
+}
+@media (min-width: 768px) and (max-height: 850px) {
+  #root .companion-anchor.companion-anchor > [data-ui-role="Pet state"] {
+    padding-top: 48px !important;
+    padding-bottom: 10px !important;
+  }
+  #root .app-sidebar nav[data-ui-role="Main navigation"] {
+    gap: 4px;
+  }
+  #root .app-sidebar nav[data-ui-role="Main navigation"] button {
+    padding-top: 8px !important;
+    padding-bottom: 8px !important;
+  }
+}
+/* Short displays use the document scroll; nothing in the sidebar is clipped. */
+@media (min-width: 768px) and (max-height: 720px) {
+  #root main {
+    max-height: none;
+    overflow-y: visible;
+  }
+}
+#root .companion-anchor > [data-companion-need-cue] > [data-need-bubble] {
+  display: block;
+  position: absolute;
+  top: 6px;
+  left: 0;
+  right: 0;
+  width: 100%;
+  margin: 0;
+  padding: 9px 12px;
+  min-height: 36px;
+  border: 1px solid #e6dfef;
+  border-radius: 15px 15px 15px 5px;
+  background: linear-gradient(125deg, #fffafdee, #f5f7ffed);
+  box-shadow: 0 5px 15px #9d8eae0c;
+  color: #657087;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.4;
+  cursor: pointer;
+  text-align: center;
+  transition:
+    background 0.18s,
+    box-shadow 0.18s;
+}
+#root [data-need-bubble]:hover {
+  background: linear-gradient(125deg, #fceff8, #edf3ff) !important;
+  box-shadow: 0 4px 14px #b1a4c42b !important;
+}
+#root [data-need-bubble]:focus-visible,
+#root [data-reminder-bubble]:focus-visible {
+  outline: 2px solid #ac9dbd;
+  outline-offset: 3px;
+}
+#root .companion-anchor > [data-companion-need-cue] > [data-need-bubble]:after {
+  content: "";
+  position: absolute;
+  bottom: -5px;
+  left: 48%;
+  width: 8px;
+  height: 8px;
+  rotate: 45deg;
+  background: #faf8fe;
+  border-right: 1px solid #e6dfef;
+  border-bottom: 1px solid #e6dfef;
+}
+#root [data-companion-need-cue] [data-reminder-bubble] {
+  padding: 9px;
+  background: #f4f4fd;
+  border: 1px solid #e6dfef;
+  border-radius: 13px;
+  font: inherit;
+}
+#root [data-typing-aid]:not([role="button"]) {
+  padding-top: 30px;
+  padding-bottom: 18px;
+  cursor: grab;
+}
+#root [data-typing-aid] [data-key] {
+  cursor: default;
+}
+#root [data-typing-aid] [data-key=" "] button {
+  cursor: pointer;
+}
+[data-aid-controls] {
+  position: absolute;
+  right: 10px;
+  top: 3px;
+  display: flex;
+  gap: 5px;
+}
+[data-aid-controls] button {
+  width: 23px;
+  height: 22px;
+  border-radius: 8px;
+  color: #768298;
+  background: #ffffffb8;
+  border: 1px solid #e0e5ef;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
+[data-aid-controls] button:hover {
+  background: #f7eefa;
+}
+[data-aid-controls] button:focus-visible {
+  outline: 2px solid #ac9dbd;
+  outline-offset: 2px;
+}
+[data-aid-resize] {
+  position: absolute;
+  bottom: 2px;
+  right: 3px;
+  width: 23px;
+  height: 23px;
+  display: grid;
+  place-items: center;
+  cursor: nwse-resize;
+  color: #8993a6;
+  touch-action: none;
+}
+[data-aid-resize]:hover {
+  color: #55637b;
+  background: #f3eefaaa;
+  border-radius: 6px;
+}
+[data-companion-surface="keyboard"] {
+  gap: 7px;
+  padding-inline: 16px;
+}
+[data-keyboard-line] {
+  font:
+    500 10px/1.1 LexiUI,
+    "Segoe UI",
+    sans-serif;
+  letter-spacing: 0;
+  max-width: 135px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  opacity: 0.85;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-need-bubble] {
+    transition: none !important;
+  }
+}
+#root
+  .companion-anchor
+  > [data-companion-need-cue]:not(:has([data-reminder-window])) {
+  min-height: 0;
+  margin-top: 0;
+}
+#root .companion-anchor > [data-companion-need-cue] > [data-need-bubble] {
+  background: linear-gradient(125deg, #fffafdee, #f5f7ffed) !important;
+  border: 1px solid #e6dfef !important;
+  border-radius: 15px 15px 15px 5px !important;
+  padding: 9px 12px !important;
+  box-shadow: 0 5px 15px #9d8eae0c !important;
+}
+@media (min-width: 768px) and (max-height: 850px) {
+  #root .app-sidebar {
+    gap: 8px !important;
+  }
+  #root .app-sidebar nav[data-ui-role="Main navigation"] button {
+    min-height: 38px;
+    padding-top: 4px !important;
+    padding-bottom: 4px !important;
+  }
+  #root .app-sidebar [data-soft-pet][data-companion-surface="anchor"] {
+    height: 190px;
+    min-height: 190px;
+    transform: scale(0.9) !important;
+    transform-origin: top center;
+  }
+}

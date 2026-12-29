@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Mini Lexi</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <span class="paw" aria-hidden="true">✦</span>
+        <div>
+          <strong>Mini Lexi</strong
+          ><span class="subtitle">A little company, wherever you read.</span>
+        </div>
+        <small id="version"></small>
+      </header>
+      <section class="pet-nook" aria-label="Mini Lexi companion">
+        <div id="mini-pet"></div>
+        <p id="pet-line">Right here with you.</p>
+      </section>
+      <button id="status" type="button" disabled aria-pressed="true">
+        <span id="status-icon" aria-hidden="true">…</span
+        ><span
+          ><strong id="status-label">Checking capture…</strong
+          ><small id="status-hint">Your reading, your pace.</small></span
+        >
+      </button>
+      <p id="connection" role="status"></p>
+      <button id="open" type="button">
+        <span>Go play with Lexi</span><span aria-hidden="true">↗</span>
+      </button>
+      <p id="count"></p>
+      <details>
+        <summary>Reading preference</summary>
+        <label
+          ><input id="site-lookup" type="checkbox" /> Enable lookup in LexiPet
+          Forage</label
+        >
+      </details>
+    </main>
+    <script src="pet.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>
